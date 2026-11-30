@@ -1,0 +1,28 @@
+---
+import AppLayout from '../../../layouts/AppLayout.astro';
+import Board from '~/apps/board/islands/Board';
+import { MEMBERS } from '~/apps/board/data';
+import { boardTasks, ensureBoard } from '~/apps/board/server';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(`/login?next=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`);
+await ensureBoard(user.id);
+const tasks = await boardTasks(user.id);
+
+// ?label=bug&assignee=priya&q=safari&task=WEB-6: the board opens filtered (and with that task's drawer open).
+const params = Astro.url.searchParams;
+const assignee = params.get('assignee') ?? '';
+const filters = {
+  label: (params.get('label') ?? '').trim().toLowerCase().slice(0, 20),
+  assignee: assignee === 'none' || MEMBERS.some((m) => m.id === assignee) ? assignee : '',
+  q: (params.get('q') ?? '').slice(0, 100),
+};
+const nav = [
+  { href: '/apps/board', label: 'Board' },
+  { href: '/docs/api#board', label: 'API' },
+];
+---
+
+<AppLayout app="board" title="Board" nav={nav}>
+  <Board client:load initialTasks={tasks} initialFilters={filters} initialTask={params.get('task') ?? ''} />
+</AppLayout>
