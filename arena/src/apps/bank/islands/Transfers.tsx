@@ -232,7 +232,8 @@ export default function Transfers(props: Props) {
             className="app-card p-5"
           >
             <h2 className="mb-4 text-lg font-semibold">New transfer</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+            {/* Disabled until hydrated, so nothing typed or selected before then is reset by React. */}
+            <fieldset disabled={!hydrated} className="grid min-w-0 gap-4 sm:grid-cols-2">
               <Field
                 ids={ids.fromAccountId}
                 label="From account"
@@ -303,7 +304,7 @@ export default function Transfers(props: Props) {
                   onChange={(e) => set('note', e.target.value)}
                 />
               </Field>
-            </div>
+            </fieldset>
             <div className="mt-5 flex justify-end">
               <button type="submit" className="app-btn" disabled={!hydrated}>
                 Review transfer

@@ -174,55 +174,57 @@ export default function Payees(props: Props) {
         <h2 id="add-payee-h" className="text-lg font-semibold">
           Add a payee
         </h2>
-        <Field ids={ids.name} label="Full name" error={errors.name}>
-          <input
-            {...controlProps(ids.name, errors.name)}
-            className="app-input"
-            autoComplete="off"
-            value={values.name}
-            onChange={(e) => set('name', e.target.value)}
-          />
-        </Field>
-        <Field
-          ids={ids.accountNumber}
-          label="Account number"
-          error={errors.accountNumber}
-          hint={ACCOUNT_HINT}
-        >
-          <input
-            {...controlProps(ids.accountNumber, errors.accountNumber, ACCOUNT_HINT)}
-            className="app-input font-mono"
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={8}
-            value={values.accountNumber}
-            onChange={(e) => set('accountNumber', e.target.value)}
-          />
-        </Field>
-        <Field ids={ids.routingCode} label="Routing code" error={errors.routingCode}>
-          <select
-            {...controlProps(ids.routingCode, errors.routingCode)}
-            className="app-input"
-            value={values.routingCode}
-            onChange={(e) => set('routingCode', e.target.value)}
+        <fieldset disabled={!hydrated} className="flex min-w-0 flex-col gap-4">
+          <Field ids={ids.name} label="Full name" error={errors.name}>
+            <input
+              {...controlProps(ids.name, errors.name)}
+              className="app-input"
+              autoComplete="off"
+              value={values.name}
+              onChange={(e) => set('name', e.target.value)}
+            />
+          </Field>
+          <Field
+            ids={ids.accountNumber}
+            label="Account number"
+            error={errors.accountNumber}
+            hint={ACCOUNT_HINT}
           >
-            <option value="">Choose the payee’s bank</option>
-            {ROUTING_CODES.map((r) => (
-              <option key={r.code} value={r.code}>
-                {r.code} · {r.bank}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field ids={ids.nickname} label="Nickname (optional)" error={errors.nickname}>
-          <input
-            {...controlProps(ids.nickname, errors.nickname)}
-            className="app-input"
-            autoComplete="off"
-            value={values.nickname}
-            onChange={(e) => set('nickname', e.target.value)}
-          />
-        </Field>
+            <input
+              {...controlProps(ids.accountNumber, errors.accountNumber, ACCOUNT_HINT)}
+              className="app-input font-mono"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={8}
+              value={values.accountNumber}
+              onChange={(e) => set('accountNumber', e.target.value)}
+            />
+          </Field>
+          <Field ids={ids.routingCode} label="Routing code" error={errors.routingCode}>
+            <select
+              {...controlProps(ids.routingCode, errors.routingCode)}
+              className="app-input"
+              value={values.routingCode}
+              onChange={(e) => set('routingCode', e.target.value)}
+            >
+              <option value="">Choose the payee’s bank</option>
+              {ROUTING_CODES.map((r) => (
+                <option key={r.code} value={r.code}>
+                  {r.code} · {r.bank}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field ids={ids.nickname} label="Nickname (optional)" error={errors.nickname}>
+            <input
+              {...controlProps(ids.nickname, errors.nickname)}
+              className="app-input"
+              autoComplete="off"
+              value={values.nickname}
+              onChange={(e) => set('nickname', e.target.value)}
+            />
+          </Field>
+        </fieldset>
         <button type="submit" className="app-btn self-start" disabled={!hydrated || busy}>
           {busy ? 'Adding…' : 'Add payee'}
         </button>
