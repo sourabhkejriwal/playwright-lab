@@ -1,0 +1,61 @@
+---
+import AppLayout from '~/layouts/AppLayout.astro';
+import { bankNav } from '~/apps/bank/meta';
+import { ensureSeeded, listStatements } from '~/apps/bank/server';
+import { formatMoney, formatPeriod, maskAccount } from '~/apps/bank/shared';
+
+const user = Astro.locals.user!;
+await ensureSeeded(user);
+const statements = await listStatements(user.id);
+---
+
+<AppLayout app="bank" title="Statements" nav={bankNav}>
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold">Statements</h1>
+    <p class="text-sm text-app-muted">Monthly statements open in a new tab, ready to print or save as PDF.</p>
+  </div>
+  <div class="app-card overflow-x-auto">
+    <table class="w-full min-w-[34rem] text-left text-sm">
+      <caption class="sr-only">Statements</caption>
+      <thead class="border-b border-app-line bg-app-raised text-app-muted">
+        <tr>
+          <th scope="col" class="px-4 py-2 font-medium">
+            Period
+          </th>
+          <th scope="col" class="px-4 py-2 font-medium">
+            Account
+          </th>
+          <th scope="col" class="px-4 py-2 font-medium">
+            Transactions
+          </th>
+          <th scope="col" class="px-4 py-2 text-right font-medium">
+            Closing balance
+          </th>
+          <th scope="col" class="px-4 py-2 font-medium">
+            <span class="sr-only">Actions</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-app-line">
+        {statements.map((s) => (
+          <tr>
+            <th scope="row" class="px-4 py-2.5 font-medium">
+              {formatPeriod(s.period)}
+            </th>
+            <td class="px-4 py-2.5 text-app-muted">
+              {s.accountName} ({maskAccount(s.accountNumber)})
+            </td>
+            <td class="px-4 py-2.5 text-app-muted">{s.transactionCount}</td>
+            <td class="px-4 py-2.5 text-right tabular-nums">{formatMoney(s.closingBalanceCents)}</td>
+            <td class="px-4 py-2.5 text-right">
+              <a href={`/apps/bank/statements/${s.id}`} target="_blank" rel="noopener">
+                View<span class="sr-only"> {formatPeriod(s.period)} statement</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</AppLayout>

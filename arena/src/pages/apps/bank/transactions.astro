@@ -1,0 +1,32 @@
+---
+import AppLayout from '~/layouts/AppLayout.astro';
+import Transactions, { type Filters } from '~/apps/bank/islands/Transactions';
+import { bankNav } from '~/apps/bank/meta';
+import { ensureSeeded, queryTransactions, TransactionQuery } from '~/apps/bank/server';
+
+const user = Astro.locals.user!;
+await ensureSeeded(user);
+
+// The filters live in the URL, so a filtered view can be bookmarked or reloaded.
+const raw = Object.fromEntries([...Astro.url.searchParams].filter(([, v]) => v !== ''));
+const parsed = TransactionQuery.safeParse({ ...raw, pageSize: 10 });
+const query = parsed.success ? parsed.data : TransactionQuery.parse({ pageSize: 10 });
+const initial = await queryTransactions(user.id, query);
+const filters: Filters = {
+  type: query.type as Filters['type'],
+  q: query.q ?? '',
+  from: query.from ?? '',
+  to: query.to ?? '',
+  sort: query.sort,
+  order: query.order,
+  page: query.page,
+};
+---
+
+<AppLayout app="bank" title="Transactions" nav={bankNav}>
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold">Transactions</h1>
+    <p class="text-sm text-app-muted">Everything that went in and out of your accounts. Dates are in UTC.</p>
+  </div>
+  <Transactions client:load initial={initial} filters={filters} />
+</AppLayout>

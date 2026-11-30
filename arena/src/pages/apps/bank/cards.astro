@@ -1,0 +1,32 @@
+---
+import AppLayout from '~/layouts/AppLayout.astro';
+import Cards from '~/apps/bank/islands/Cards';
+import { bankNav } from '~/apps/bank/meta';
+import { ensureSeeded, listAccounts, listCards } from '~/apps/bank/server';
+
+const user = Astro.locals.user!;
+await ensureSeeded(user);
+const [cards, accounts] = await Promise.all([listCards(user.id), listAccounts(user.id)]);
+const card = cards[0];
+const account = accounts.find((a) => a.id === card?.accountId);
+---
+
+<AppLayout app="bank" title="Cards" nav={bankNav}>
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold">Cards</h1>
+    <p class="text-sm text-app-muted">
+      Freeze your card in a tap and choose how much it can spend each month.
+    </p>
+  </div>
+  {card && account ? (
+    <Cards
+      client:load
+      card={card}
+      holder={user.name}
+      accountName={account.name}
+      accountNumber={account.accountNumber}
+    />
+  ) : (
+    <p class="app-card p-5 text-sm text-app-muted">You don’t have any cards.</p>
+  )}
+</AppLayout>
