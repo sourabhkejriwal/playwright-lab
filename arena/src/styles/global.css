@@ -57,7 +57,11 @@
     outline: 2px solid var(--term-info);
     outline-offset: 2px;
   }
-  /* Practice apps: product typography and their own link color. */
+  /* Practice apps: product typography and their own link color. The page behind them (overscroll, short
+     iframe documents) takes the app background too, not the terminal one. */
+  html:has(> body.app-root) {
+    background: var(--app-bg);
+  }
   .app-root {
     background: var(--app-bg);
     color: var(--app-text);
