@@ -8,6 +8,12 @@ or on the site (code, comments, docs, commit messages). Refer to it only as "the
 
 @AGENTS.md
 
+## The arena (`arena/`)
+
+`arena/` is a separate project: a full-stack Astro server app deployed to Vercel, with its own package.json,
+lockfile, tests, workflow (`.github/workflows/arena.yml`) and rules in `arena/CLAUDE.md`. Nothing below applies to
+it, and the root tooling (tsconfig, ESLint, Prettier, the Pages workflow) ignores it.
+
 ## How to work in this repo (read first)
 
 This project is built across many short sessions. Context lives in files, not in chat history.

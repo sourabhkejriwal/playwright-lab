@@ -14,6 +14,12 @@ Interactive study notes, a locator playground, and drills for end-to-end testing
 
 ![The home page: a terminal-style test run that tracks reading progress across 16 chapters](docs/screenshots/home.png)
 
+## Practice arena
+
+[`arena/`](arena/) is a separate full-stack app for hands-on practice: realistic apps with real REST APIs, real
+accounts and opt-in two-factor auth, 64 challenges, and a reference solution for each. It deploys to Vercel at
+**[playwright-lab-arena.vercel.app](https://playwright-lab-arena.vercel.app)**. See [arena/README.md](arena/README.md).
+
 ## Features
 
 - **16 chapters of notes**, from setup and selectors to CI, accessibility, visual regression, and a real-world
