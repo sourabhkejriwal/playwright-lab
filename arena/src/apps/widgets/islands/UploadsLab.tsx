@@ -91,7 +91,7 @@ export default function UploadsLab() {
             <input type="file" accept={ACCEPT} className="app-input" onChange={fromInput} disabled={busy} />
           </label>
         </Panel>
-        <Panel title="Attachments" description="Choose several files at once.">
+        <Panel title="Multiple files" description="Choose several files at once.">
           <label className="flex flex-col gap-1 text-sm">
             Attachments
             <input
