@@ -22,6 +22,7 @@ export function TaskDrawer({ task, onClose, onCommented, onSaving, fallbackFocus
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const textRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -44,6 +45,7 @@ export function TaskDrawer({ task, onClose, onCommented, onSaving, fallbackFocus
       const comment = await call<Comment>(tasksUrl(task.id, '/comments'), { body: { body: text } });
       setComments((list) => [...(list ?? []), comment]);
       setText('');
+      textRef.current?.focus();
       onCommented({ ...task, commentCount: task.commentCount + 1 });
     } catch (e) {
       setError(e instanceof ApiError ? (e.body.fields?.body ?? e.message) : 'Could not post the comment.');
@@ -134,10 +136,11 @@ export function TaskDrawer({ task, onClose, onCommented, onSaving, fallbackFocus
           )}
           <form onSubmit={onSubmit} noValidate className="mt-auto flex flex-col gap-2">
             <label htmlFor={`${id}-c`} className="text-sm font-medium">
-              Comment
+              Add a comment
             </label>
             <textarea
               id={`${id}-c`}
+              ref={textRef}
               className="app-input min-h-20"
               value={text}
               onChange={(e) => setText(e.target.value)}

@@ -57,7 +57,14 @@ export function TagInput({ label, value, onChange, max = 6, suggestions = [], er
                   aria-label={`Remove label ${tag}`}
                   onClick={() => onChange(value.filter((t) => t !== tag))}
                 >
-                  <span aria-hidden="true">×</span>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 12 12"
+                    className="size-2.5 stroke-current"
+                    strokeWidth="1.75"
+                  >
+                    <path d="M2 2l8 8M10 2l-8 8" strokeLinecap="round" />
+                  </svg>
                 </button>
               </li>
             ))}
