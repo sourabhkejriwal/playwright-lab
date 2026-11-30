@@ -1,0 +1,13 @@
+---
+import WidgetPage from '~/apps/widgets/WidgetPage.astro';
+import DownloadsLab from '~/apps/widgets/islands/DownloadsLab';
+---
+
+<WidgetPage topic="downloads">
+  <Fragment slot="intro">
+    Start waiting for the <code>download</code> event before the click, then check the file's
+    <code>suggestedFilename()</code> and read it from <code>download.path()</code> or save it with
+    <code>saveAs()</code>.
+  </Fragment>
+  <DownloadsLab client:load />
+</WidgetPage>
