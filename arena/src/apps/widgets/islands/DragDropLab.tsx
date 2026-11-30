@@ -1,7 +1,7 @@
 import { useState, type DragEvent } from 'react';
-import { Panel, Status } from './ui';
+import { Panel, Status, ready } from './ui';
 
-export default function DragDropLab() {
+function DragDropLab() {
   return (
     <>
       <SortableChecklist />
@@ -194,3 +194,5 @@ function FileMover() {
     </Panel>
   );
 }
+
+export default ready(DragDropLab);

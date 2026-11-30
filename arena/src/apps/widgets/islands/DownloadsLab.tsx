@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Panel, Status } from './ui';
+import { Panel, Status, ready } from './ui';
 
 const PREPARE_MS = 2000;
 
@@ -19,7 +19,7 @@ const EXPORTS = [
   { kind: 'notes', label: "Download today's notes", note: "meeting-notes-<today's UTC date>.txt" },
 ];
 
-export default function DownloadsLab() {
+function DownloadsLab() {
   const [status, setStatus] = useState('');
   const [preparing, setPreparing] = useState(false);
   const [reportStatus, setReportStatus] = useState('');
@@ -70,3 +70,5 @@ export default function DownloadsLab() {
     </>
   );
 }
+
+export default ready(DownloadsLab);

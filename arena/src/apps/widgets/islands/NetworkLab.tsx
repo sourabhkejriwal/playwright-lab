@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '~/islands/api';
-import { Alert, Panel, Status } from './ui';
+import { Alert, Panel, Status, ready } from './ui';
 
 interface Rates {
   key: string;
@@ -15,7 +15,7 @@ interface Props {
   flakyKey: string;
 }
 
-export default function NetworkLab({ flakyKey }: Props) {
+function NetworkLab({ flakyKey }: Props) {
   return (
     <>
       <FlakyRates flakyKey={flakyKey} />
@@ -183,3 +183,5 @@ function ExportJob() {
     </Panel>
   );
 }
+
+export default ready(NetworkLab);

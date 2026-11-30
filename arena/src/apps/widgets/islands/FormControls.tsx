@@ -224,7 +224,9 @@ function SpeedSelect({ value, onChange }: { value: string; onChange: (v: string)
         onKeyDown={onKeyDown}
       >
         {value}
-        <span aria-hidden="true">▾</span>
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0" fill="currentColor">
+          <path d="M5.5 7.5 10 12l4.5-4.5z" />
+        </svg>
       </button>
       {open && (
         <ul
@@ -305,9 +307,7 @@ export function PreferencesForm() {
             onChange={(e) => setBudget(Number(e.target.value))}
             className="accent-app-accent"
           />
-          <output htmlFor={sliderId} className="text-sm font-semibold">
-            €{budget} per month
-          </output>
+          <p className="text-sm font-semibold">€{budget} per month</p>
         </div>
         <div className="flex items-center gap-3 self-end">
           <button

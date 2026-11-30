@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { addresses, ADDRESS_MESSAGE, type Address } from '../addresses';
-import { Status } from './ui';
+import { Status, ready } from './ui';
+
+const CLOSE_DELAY_MS = 800;
 
 /** Runs inside the popup: sends the chosen address to the page that opened it, then closes. */
-export default function AddressBook() {
+function AddressBook() {
   const [status, setStatus] = useState('');
 
   function choose(address: Address) {
@@ -12,7 +14,8 @@ export default function AddressBook() {
       return;
     }
     window.opener.postMessage({ type: ADDRESS_MESSAGE, address }, window.location.origin);
-    window.close();
+    setStatus(`Sent the ${address.label} address to the checkout. This window closes in a moment.`);
+    setTimeout(() => window.close(), CLOSE_DELAY_MS);
   }
 
   return (
@@ -34,3 +37,5 @@ export default function AddressBook() {
     </div>
   );
 }
+
+export default ready(AddressBook);

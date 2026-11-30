@@ -1,7 +1,8 @@
+import { ready } from './ui';
 import { PreferencesForm } from './FormControls';
 import { CopyLink, HoverMenu, PhoneTooltip, Shortcuts } from './FormExtras';
 
-export default function FormsLab() {
+function FormsLab() {
   return (
     <>
       <PreferencesForm />
@@ -14,3 +15,5 @@ export default function FormsLab() {
     </>
   );
 }
+
+export default ready(FormsLab);

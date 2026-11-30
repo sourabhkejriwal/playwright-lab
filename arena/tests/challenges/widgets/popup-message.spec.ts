@@ -11,7 +11,7 @@ test.describe('widgets-popup-message', () => {
     const popup = await popupPromise;
     await expect(popup.getByRole('heading', { name: 'Address book' })).toBeVisible();
 
-    // The popup closes itself after posting the message: listen for that before clicking.
+    // The popup closes itself shortly after posting the message: listen for that before clicking.
     const closed = popup.waitForEvent('close');
     await popup.getByRole('button', { name: 'Use Office address' }).click();
     await closed;

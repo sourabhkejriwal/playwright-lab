@@ -1,4 +1,21 @@
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+
+/**
+ * Wraps an island so its form controls stay disabled until React has hydrated it. A click that lands on
+ * server-rendered HTML before the JavaScript arrives would otherwise do nothing; this way Playwright's
+ * actionability checks (which wait for "enabled") wait for the island too.
+ */
+export function ready<P extends object>(Component: (props: P) => ReactNode) {
+  return function Ready(props: P) {
+    const [hydrated, setHydrated] = useState(false);
+    useEffect(() => setHydrated(true), []);
+    return (
+      <fieldset role="none" disabled={!hydrated} className="contents">
+        <Component {...props} />
+      </fieldset>
+    );
+  };
+}
 
 /** A titled card. Its heading names the region, so tests can scope with getByRole('region', { name }). */
 export function Panel({

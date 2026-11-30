@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { ApiError } from '~/islands/api';
 import { uploadProblem, UPLOAD_EXTENSIONS } from '../limits';
-import { Alert, Panel, Status } from './ui';
+import { Alert, Panel, Status, ready } from './ui';
 
 interface Upload {
   id: string;
@@ -26,7 +26,7 @@ async function send(file: File): Promise<Upload> {
 
 const ACCEPT = UPLOAD_EXTENSIONS.join(',');
 
-export default function UploadsLab() {
+function UploadsLab() {
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -189,3 +189,5 @@ export default function UploadsLab() {
     </>
   );
 }
+
+export default ready(UploadsLab);

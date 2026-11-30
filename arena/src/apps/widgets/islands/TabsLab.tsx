@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Panel, Status } from './ui';
+import { Panel, Status, ready } from './ui';
 import { ADDRESS_MESSAGE, type Address } from '../addresses';
 
 const INVOICE = 'INV-2026-0042';
 const INVOICE_DELAY_MS = 1500;
 
-export default function TabsLab() {
+function TabsLab() {
   return (
     <>
       <Panel
@@ -93,3 +93,5 @@ function DelayedInvoice() {
     </Panel>
   );
 }
+
+export default ready(TabsLab);

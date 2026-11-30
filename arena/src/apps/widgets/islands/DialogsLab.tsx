@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type SubmitEvent } from 'react';
-import { Alert, Panel, Status } from './ui';
+import { Alert, Panel, Status, ready } from './ui';
 
-export default function DialogsLab() {
+function DialogsLab() {
   return (
     <>
       <NativeDialogs />
@@ -232,3 +232,5 @@ function ProfileForm() {
     </Panel>
   );
 }
+
+export default ready(DialogsLab);

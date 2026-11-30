@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState, type SubmitEvent } from 'react';
-import { Panel, Status } from './ui';
+import { Panel, Status, ready } from './ui';
 
 interface Props {
   /** Random per page load, so ids like #coupon-3fa2 never match twice. */
   idSuffix: string;
 }
 
-export default function WaitingLab({ idSuffix }: Props) {
+function WaitingLab({ idSuffix }: Props) {
   return (
     <>
       <div className="grid gap-5 md:grid-cols-2">
@@ -228,3 +228,5 @@ function Inventory() {
     </Panel>
   );
 }
+
+export default ready(WaitingLab);
