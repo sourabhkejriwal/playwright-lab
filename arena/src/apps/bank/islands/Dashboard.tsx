@@ -7,16 +7,19 @@ import {
   type AccountJson,
   type TransactionJson,
 } from '../shared';
+import SessionTimeout from './SessionTimeout';
 import { useHydrated } from './ui';
 
 interface Props {
   accounts: AccountJson[];
   recent: TransactionJson[];
+  /** Seconds of inactivity before the session warning (default 120, `?idle=` on the page). */
+  idleSeconds: number;
 }
 
 const MASK = '••••••';
 
-export default function Dashboard({ accounts, recent }: Props) {
+export default function Dashboard({ accounts, recent, idleSeconds }: Props) {
   const hydrated = useHydrated();
   const [shown, setShown] = useState(false);
   const total = accounts.reduce((sum, a) => sum + a.balanceCents, 0);
@@ -24,6 +27,8 @@ export default function Dashboard({ accounts, recent }: Props) {
 
   return (
     <div className="flex flex-col gap-8">
+      {/* Part of this island, so once "Show balances" is enabled the inactivity timer is running too. */}
+      <SessionTimeout idleSeconds={idleSeconds} countdownSeconds={60} returnTo="/apps/bank" />
       <section aria-labelledby="accounts-h" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

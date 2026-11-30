@@ -75,6 +75,9 @@ export default function Transfers(props: Props) {
   const account = accounts.find((a) => a.id === values.fromAccountId);
   const payee = props.payees.find((p) => p.id === values.payeeId);
   const amountCents = parseAmount(values.amount) ?? 0;
+  const fromHint = account
+    ? `${maskAccount(account.accountNumber)} · ${formatMoney(account.availableCents)} available`
+    : undefined;
 
   useEffect(() => {
     if (step === 'review') reviewHeading.current?.focus();
@@ -230,16 +233,21 @@ export default function Transfers(props: Props) {
           >
             <h2 className="mb-4 text-lg font-semibold">New transfer</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field ids={ids.fromAccountId} label="From account" error={errors.fromAccountId}>
+              <Field
+                ids={ids.fromAccountId}
+                label="From account"
+                error={errors.fromAccountId}
+                hint={fromHint}
+              >
                 <select
-                  {...controlProps(ids.fromAccountId, errors.fromAccountId)}
+                  {...controlProps(ids.fromAccountId, errors.fromAccountId, fromHint)}
                   className="app-input"
                   value={values.fromAccountId}
                   onChange={(e) => set('fromAccountId', e.target.value)}
                 >
                   {accounts.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.name} ({maskAccount(a.accountNumber)}) · {formatMoney(a.availableCents)} available
+                      {a.name}
                     </option>
                   ))}
                 </select>
@@ -255,7 +263,6 @@ export default function Transfers(props: Props) {
                   {props.payees.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
-                      {p.nickname ? ` (${p.nickname})` : ''}
                     </option>
                   ))}
                 </select>

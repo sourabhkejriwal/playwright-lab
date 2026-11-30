@@ -429,16 +429,16 @@ export async function listPayees(userId: string): Promise<PayeeJson[]> {
 
 export const PayeeInput = z.object({
   name: z
-    .string({ error: 'Enter the payee’s name.' })
+    .string({ error: 'Enter the payee name.' })
     .trim()
-    .min(2, 'Enter the payee’s full name (at least 2 characters).')
+    .min(2, 'Enter the full name (at least 2 characters).')
     .max(60, 'Keep the name under 60 characters.'),
   accountNumber: z
     .string({ error: 'Enter the account number.' })
     .trim()
     .regex(/^\d{8}$/, 'Account numbers have 8 digits.')
     .refine(isValidAccountNumber, 'This account number is not valid. Check it and try again.'),
-  routingCode: z.enum(routingCodes, { error: 'Choose the payee’s bank.' }),
+  routingCode: z.enum(routingCodes, { error: 'Choose a routing code.' }),
   nickname: z
     .string()
     .trim()

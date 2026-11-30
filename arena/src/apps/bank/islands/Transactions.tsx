@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type SetStateAction } from 'react';
 import { api } from '~/islands/api';
 import { formatDate, formatSigned, type Page, type TransactionJson } from '../shared';
 import { ErrorMessage, useHydrated } from './ui';
@@ -41,10 +41,15 @@ const TYPES = [
 
 export default function Transactions({ initial, filters: initialFilters }: Props) {
   const hydrated = useHydrated();
-  const [filters, setFilters] = useState<Filters>(initialFilters);
+  const [filters, setFiltersState] = useState<Filters>(initialFilters);
   const [search, setSearch] = useState(initialFilters.q);
   const [data, setData] = useState(initial);
   const [loading, setLoading] = useState(false);
+  // The table is marked busy in the same render as the filter change, so aria-busy never lags behind.
+  const setFilters = (next: SetStateAction<Filters>) => {
+    setLoading(true);
+    setFiltersState(next);
+  };
   const [error, setError] = useState<string | null>(null);
   const firstRun = useRef(true);
   const requestId = useRef(0);
@@ -108,7 +113,7 @@ export default function Transactions({ initial, filters: initialFilters }: Props
             {TYPES.map((t) => (
               <label
                 key={t.value}
-                className={`cursor-pointer rounded-md px-3 py-1.5 text-sm has-focus-visible:outline-2 ${
+                className={`relative cursor-pointer rounded-md px-3 py-1.5 text-sm has-focus-visible:outline-2 ${
                   filters.type === t.value ? 'bg-app-accent text-app-on-accent' : 'text-app-text'
                 }`}
               >
@@ -116,7 +121,7 @@ export default function Transactions({ initial, filters: initialFilters }: Props
                   type="radio"
                   name="type"
                   value={t.value}
-                  className="sr-only"
+                  className="absolute inset-0 cursor-pointer appearance-none rounded-md opacity-0"
                   checked={filters.type === t.value}
                   disabled={!hydrated}
                   onChange={() => update({ type: t.value })}
@@ -185,7 +190,7 @@ export default function Transactions({ initial, filters: initialFilters }: Props
         <p role="status" className="text-sm text-app-muted">
           {data.total === 0
             ? 'No transactions match your filters.'
-            : `Showing ${firstRow}–${lastRow} of ${data.total} transactions`}
+            : `Showing ${firstRow}–${lastRow} of ${data.total} ${data.total === 1 ? 'transaction' : 'transactions'}`}
         </p>
         <a
           href={`/api/bank/transactions.csv${csvQuery ? `?${csvQuery}` : ''}`}

@@ -136,9 +136,10 @@ export default function Cards({ card: initial, holder, accountName, accountNumbe
               <label htmlFor="limit" className="font-medium">
                 Monthly spending limit
               </label>
-              <output htmlFor="limit" className="text-lg font-semibold tabular-nums">
+              {/* Not an <output>: that has an implicit status role, and the page already has one. */}
+              <span aria-hidden="true" className="text-lg font-semibold tabular-nums">
                 {whole(limitDollars * 100)}
-              </output>
+              </span>
             </div>
             <input
               id="limit"

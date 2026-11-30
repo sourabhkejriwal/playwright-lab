@@ -58,15 +58,13 @@ export default function SessionTimeout({ idleSeconds, countdownSeconds, returnTo
 
   function staySignedIn() {
     dialog.current?.close();
-    setStatus('You’re still signed in.');
+    setStatus('You are still signed in.');
     setPhase('idle');
   }
 
   return (
     <>
-      <div className={status ? 'mb-4' : undefined}>
-        <StatusMessage message={status} tone="info" />
-      </div>
+      <StatusMessage message={status} tone="info" />
       <dialog
         ref={dialog}
         aria-labelledby="timeout-title"

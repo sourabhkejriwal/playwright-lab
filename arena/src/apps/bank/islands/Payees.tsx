@@ -15,12 +15,12 @@ const ACCOUNT_HINT = '8 digits. The last digit is a check digit, so a typo is ca
 function validate(v: Values): Errors {
   const e: Errors = {};
   const name = v.name.trim();
-  if (!name) e.name = 'Enter the payee’s name.';
-  else if (name.length < 2) e.name = 'Enter the payee’s full name (at least 2 characters).';
+  if (!name) e.name = 'Enter the payee name.';
+  else if (name.length < 2) e.name = 'Enter the full name (at least 2 characters).';
   else if (name.length > 60) e.name = 'Keep the name under 60 characters.';
   const account = accountNumberError(v.accountNumber.trim());
   if (account) e.accountNumber = account;
-  if (!ROUTING_CODES.some((r) => r.code === v.routingCode)) e.routingCode = 'Choose the payee’s bank.';
+  if (!ROUTING_CODES.some((r) => r.code === v.routingCode)) e.routingCode = 'Choose a routing code.';
   if (v.nickname.trim().length > 30) e.nickname = 'Keep the nickname under 30 characters.';
   return e;
 }
