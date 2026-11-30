@@ -1,0 +1,23 @@
+---
+import AppLayout from '../../../layouts/AppLayout.astro';
+import ShopBar from '../../../apps/shop/components/ShopBar.astro';
+import Catalogue from '../../../apps/shop/islands/Catalogue';
+import { cartCount, ensureShopUser } from '~/apps/shop/server';
+import { filtersFromParams } from '~/apps/shop/catalogue-url';
+import { SHOP_NAV } from '~/apps/shop/format';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(`/login?next=${encodeURIComponent(Astro.url.pathname)}`);
+await ensureShopUser(user);
+const count = await cartCount(user.id);
+const initial = filtersFromParams(Astro.url.searchParams);
+---
+
+<AppLayout app="shop" title="Shop" nav={SHOP_NAV}>
+  <ShopBar cartCount={count} />
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold sm:text-3xl">Gear for every trail</h1>
+    <p class="mt-1 text-app-muted">Jackets, boots, packs and camp kit, tested on real mountains.</p>
+  </div>
+  <Catalogue client:load initial={initial} />
+</AppLayout>

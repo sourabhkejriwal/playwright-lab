@@ -1,0 +1,24 @@
+---
+import AppLayout from '~/layouts/AppLayout.astro';
+import Dashboard from '~/apps/bank/islands/Dashboard';
+import { bankNav } from '~/apps/bank/meta';
+import { ensureSeeded, listAccounts, queryTransactions, TransactionQuery } from '~/apps/bank/server';
+
+const user = Astro.locals.user!;
+await ensureSeeded(user);
+const accounts = await listAccounts(user.id);
+const recent = await queryTransactions(user.id, TransactionQuery.parse({ pageSize: 5 }));
+
+// ?idle=3 opens the session warning after 3 seconds instead of 2 minutes (for testing).
+const idleParam = Number(Astro.url.searchParams.get('idle'));
+const idleSeconds = Number.isInteger(idleParam) && idleParam >= 1 && idleParam <= 3600 ? idleParam : 120;
+const firstName = user.name.split(' ')[0];
+---
+
+<AppLayout app="bank" title="Dashboard" nav={bankNav}>
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold">Welcome back, {firstName}</h1>
+    <p class="text-sm text-app-muted">Here’s where your money stands today.</p>
+  </div>
+  <Dashboard client:load accounts={accounts} recent={recent.items} idleSeconds={idleSeconds} />
+</AppLayout>

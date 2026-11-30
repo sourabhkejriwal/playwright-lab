@@ -1,0 +1,17 @@
+---
+import WidgetPage from '~/apps/widgets/WidgetPage.astro';
+import NetworkLab from '~/apps/widgets/islands/NetworkLab';
+
+const raw = Astro.url.searchParams.get('key') ?? 'rates';
+const flakyKey = /^[a-z0-9-]{1,40}$/.test(raw) ? raw : 'rates';
+---
+
+<WidgetPage topic="network">
+  <Fragment slot="intro">
+    Real backends fail and take time. Retry a whole block with <code>expect(async () =&gt; …).toPass()</code>,
+    poll a value with <code>expect.poll()</code>, or take the network out of the picture with{' '}
+    <code>page.route()</code>. Add
+    <code>?key=anything</code> to this page's URL to start the flaky counter afresh.
+  </Fragment>
+  <NetworkLab client:load flakyKey={flakyKey} />
+</WidgetPage>

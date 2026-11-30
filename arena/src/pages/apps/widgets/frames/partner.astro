@@ -1,0 +1,15 @@
+---
+import FrameShell from '~/apps/widgets/FrameShell.astro';
+---
+
+<FrameShell title="Partner portal">
+  <h1 class="mb-1 text-base font-semibold">Partner portal</h1>
+  <p class="mb-2 text-sm text-app-muted">
+    Your partner's rewards widget is embedded below (a frame inside a frame).
+  </p>
+  <iframe
+    src="/apps/widgets/frames/voucher"
+    title="Rewards voucher"
+    class="h-36 w-full rounded border border-app-line bg-app-surface"
+  ></iframe>
+</FrameShell>

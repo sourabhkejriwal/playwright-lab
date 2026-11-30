@@ -1,0 +1,35 @@
+---
+/** Every Widget Lab topic page: the app shell, a heading, a short intro and the Playwright APIs it exercises. */
+import AppLayout from '~/layouts/AppLayout.astro';
+import { getTopic, topics, widgetsNav } from './topics';
+
+interface Props {
+  /** Topic slug from topics.ts. */
+  topic: string;
+}
+const topic = getTopic(Astro.props.topic);
+const index = topics.indexOf(topic);
+const next = topics[index + 1];
+---
+
+<AppLayout app="widgets" title={topic.title} nav={widgetsNav}>
+  <div class="mb-6 flex flex-col gap-2">
+    <h1 class="text-2xl font-bold">{topic.title}</h1>
+    <p class="max-w-3xl text-app-muted">
+      <slot name="intro" />
+    </p>
+    <ul class="flex flex-wrap gap-1.5" aria-label="Playwright APIs to try">
+      {topic.apis.map((a) => (
+        <li class="rounded bg-app-raised px-1.5 py-0.5 font-mono text-xs">{a}</li>
+      ))}
+    </ul>
+  </div>
+  <div class="grid gap-5">
+    <slot />
+  </div>
+  {next && (
+    <p class="mt-8 text-sm">
+      <a href={`/apps/widgets/${next.slug}`}>Next: {next.title} →</a>
+    </p>
+  )}
+</AppLayout>

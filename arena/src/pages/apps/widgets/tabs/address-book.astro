@@ -1,0 +1,9 @@
+---
+import AppLayout from '~/layouts/AppLayout.astro';
+import AddressBook from '~/apps/widgets/islands/AddressBook';
+---
+
+<AppLayout app="widgets" title="Address book">
+  <h1 class="mb-4 text-2xl font-bold">Address book</h1>
+  <AddressBook client:load />
+</AppLayout>

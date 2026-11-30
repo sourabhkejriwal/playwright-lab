@@ -1,0 +1,27 @@
+---
+import AppLayout from '~/layouts/AppLayout.astro';
+import { trackingNumber } from '~/apps/widgets/addresses';
+
+const order = Number(Astro.url.searchParams.get('order') ?? '1042');
+const valid = Number.isInteger(order) && order >= 1000 && order <= 9999;
+---
+
+<AppLayout app="widgets" title="Shipping label">
+  <h1 class="mb-4 text-2xl font-bold">Shipping label</h1>
+  {valid ? (
+    <div class="app-card max-w-md p-5">
+      <dl class="grid grid-cols-[9rem_1fr] gap-2 text-sm">
+        <dt class="text-app-muted">Order</dt>
+        <dd>#{order}</dd>
+        <dt class="text-app-muted">Carrier</dt>
+        <dd>Parcel Express</dd>
+        <dt class="text-app-muted">Tracking number</dt>
+        <dd class="font-mono font-semibold">{trackingNumber(order)}</dd>
+        <dt class="text-app-muted">Weight</dt>
+        <dd>1.4 kg</dd>
+      </dl>
+    </div>
+  ) : (
+    <p role="alert">Unknown order.</p>
+  )}
+</AppLayout>

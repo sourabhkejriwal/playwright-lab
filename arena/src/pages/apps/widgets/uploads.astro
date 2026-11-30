@@ -1,0 +1,14 @@
+---
+import WidgetPage from '~/apps/widgets/WidgetPage.astro';
+import UploadsLab from '~/apps/widgets/islands/UploadsLab';
+---
+
+<WidgetPage topic="uploads">
+  <Fragment slot="intro">
+    <code>setInputFiles()</code> works on any file input, visible or hidden, and accepts paths or in-memory
+    buffers. A drop zone can also be fed a <code>DataTransfer</code> built in the page. Only .csv and .txt
+    files of 1 MB or less are accepted; the server stores their size, line count and SHA-256, never their
+    contents.
+  </Fragment>
+  <UploadsLab client:load />
+</WidgetPage>

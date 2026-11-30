@@ -1,0 +1,51 @@
+---
+import ArenaLayout from '../../../layouts/ArenaLayout.astro';
+import { addressFromParam, inboxPath, isTestInboxAddress, listInbox } from '~/lib/email/inbox';
+
+const address = addressFromParam(Astro.params.address);
+const isPublic = isTestInboxAddress(address);
+if (!isPublic) Astro.response.status = 400;
+const messages = isPublic ? await listInbox(address) : [];
+const when = (iso: string) =>
+  `${new Date(iso).toLocaleString('en-GB', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'medium' })} UTC`;
+const base = inboxPath(address);
+---
+
+<ArenaLayout title={`Inbox: ${address}`}>
+  <nav aria-label="Breadcrumb" class="mb-4 text-sm text-dim">
+    <a href="/inbox">inbox</a> / {address}
+  </nav>
+  <h1 class="mb-1 break-all text-2xl text-bright">{address}</h1>
+  {!isPublic ? (
+    <p role="alert" class="mt-4 rounded-term border border-fail/50 px-3 py-2 text-sm text-fail">
+      Only addresses ending in @inbox.test have a public inbox.
+    </p>
+  ) : (
+    <>
+      <p class="mb-6 text-sm text-dim">
+        {messages.length} {messages.length === 1 ? 'message' : 'messages'} · newest first ·{' '}
+        <a href={base}>refresh</a>
+      </p>
+      {messages.length === 0 ? (
+        <p class="text-sm text-muted">No mail yet. Messages appear here a moment after they are sent.</p>
+      ) : (
+        <ul
+          aria-label="Messages"
+          class="flex flex-col divide-y divide-line rounded-term border border-line bg-surface"
+        >
+          {messages.map((m) => (
+            <li>
+              <a
+                href={`${base}/${m.id}`}
+                class="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3 no-underline hover:bg-raised"
+              >
+                <span class="text-bright">{m.subject}</span>
+                <span class="text-xs text-dim">{when(m.createdAt)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )}
+</ArenaLayout>

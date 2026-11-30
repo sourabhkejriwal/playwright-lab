@@ -1,0 +1,68 @@
+---
+import { NOTES_URL } from '~/lib/text';
+
+const user = Astro.locals.user;
+const links = [
+  { href: '/challenges', label: 'challenges' },
+  { href: '/apps', label: 'apps' },
+  { href: '/docs/api', label: 'api' },
+  { href: '/inbox', label: 'inbox' },
+];
+const current = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
+  <nav
+    class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 text-sm"
+    aria-label="Main"
+  >
+    <a href="/" class="font-semibold text-bright no-underline hover:text-pass">
+      <span class="text-pass">$</span> arena
+      <span class="text-pass motion-safe:animate-pulse" aria-hidden="true">
+        _
+      </span>
+    </a>
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+      <ul class="flex flex-wrap gap-x-5 gap-y-1">
+        {links.map(({ href, label }) => {
+          const active = current === href || current.startsWith(`${href}/`);
+          return (
+            <li>
+              <a
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                class:list={['no-underline', active ? 'text-pass' : 'text-muted hover:text-bright']}
+              >
+                {active ? `./${label}` : label}
+              </a>
+            </li>
+          );
+        })}
+        <li>
+          <a href={NOTES_URL} class="text-muted no-underline hover:text-bright">
+            notes ↗
+          </a>
+        </li>
+      </ul>
+      {user ? (
+        <a
+          href="/account"
+          class="text-muted no-underline hover:text-bright"
+          aria-current={current.startsWith('/account') ? 'page' : undefined}
+        >
+          <span class="text-dim">~/</span>
+          {user.name}
+        </a>
+      ) : (
+        <span class="flex gap-3">
+          <a href="/login" class="text-muted no-underline hover:text-bright">
+            log in
+          </a>
+          <a href="/signup" class="text-pass no-underline hover:text-bright">
+            sign up
+          </a>
+        </span>
+      )}
+    </div>
+  </nav>
+</header>

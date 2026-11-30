@@ -1,0 +1,53 @@
+---
+import '../styles/global.css';
+import TopBar from '../components/TopBar.astro';
+import DemoDbBanner from '../components/DemoDbBanner.astro';
+import { NOTES_URL, REPO_URL } from '~/lib/text';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Narrow single-column pages (auth forms). */
+  narrow?: boolean;
+}
+const {
+  title,
+  description = 'Practice Playwright on realistic apps with real APIs, real accounts and real two-factor auth.',
+  narrow = false,
+} = Astro.props;
+const fullTitle = title === 'arena' ? 'playwright-lab arena' : `${title} · arena`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0e14" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:bg-raised focus:px-3 focus:py-1"
+    >
+      Skip to content
+    </a>
+    <DemoDbBanner />
+    <TopBar />
+    <main id="main" class:list={['mx-auto w-full flex-1 px-4 py-8', narrow ? 'max-w-md' : 'max-w-7xl']}>
+      <slot />
+    </main>
+    <footer class="border-t border-line px-4 py-6 text-xs text-dim">
+      <div class="mx-auto flex max-w-7xl flex-wrap justify-between gap-3">
+        <span>// practice targets for Playwright. data here is yours to break.</span>
+        <span class="flex gap-4">
+          <a href={NOTES_URL}>study notes</a>
+          <a href={REPO_URL}>source</a>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

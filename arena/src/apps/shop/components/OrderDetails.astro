@@ -1,0 +1,87 @@
+---
+/** An order's items, totals, address, delivery and payment. Shared by the confirmation and order pages. */
+import type { Order } from '../types';
+import { formatMoney } from '../format';
+import { deliveryLabel } from '../pricing';
+import { COUNTRIES } from '../address';
+import { OrderTotals } from '../islands/OrderTotals';
+
+interface Props {
+  order: Order;
+}
+const { order } = Astro.props;
+const a = order.address;
+const cityLine = `${a.city}${a.state ? `, ${a.state}` : ''} ${a.postalCode}`;
+const country = COUNTRIES.find((c) => c.id === a.country)?.label ?? a.country;
+---
+
+<div class="grid gap-6 lg:grid-cols-[1fr_20rem]">
+  <div class="app-card self-start overflow-x-auto p-4">
+    <table class="w-full text-left text-sm">
+      <caption class="mb-2 text-left text-lg font-semibold">Items</caption>
+      <thead class="text-app-muted">
+        <tr>
+          <th scope="col" class="py-2 pr-3 font-medium">
+            Product
+          </th>
+          <th scope="col" class="py-2 pr-3 font-medium">
+            Qty
+          </th>
+          <th scope="col" class="py-2 pr-3 text-right font-medium">
+            Price
+          </th>
+          <th scope="col" class="py-2 text-right font-medium">
+            Total
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {order.items.map((i) => (
+          <tr class="border-t border-app-line">
+            <td class="py-2 pr-3">
+              <span class="font-semibold">{i.name}</span>
+              <span class="block text-xs text-app-muted">
+                {[i.size && `Size: ${i.size}`, i.color && `Colour: ${i.color}`].filter(Boolean).join(' · ')}
+              </span>
+            </td>
+            <td class="py-2 pr-3">{i.quantity}</td>
+            <td class="py-2 pr-3 text-right">{formatMoney(i.unitPriceCents)}</td>
+            <td class="py-2 text-right">{formatMoney(i.unitPriceCents * i.quantity)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="flex flex-col gap-4">
+    <section aria-labelledby="totals-h" class="app-card p-4">
+      <h2 id="totals-h" class="mb-2 text-lg font-semibold">
+        Totals
+      </h2>
+      <OrderTotals totals={order} couponCode={order.coupon} />
+    </section>
+    <section aria-labelledby="delivery-h" class="app-card p-4 text-sm">
+      <h2 id="delivery-h" class="mb-2 text-lg font-semibold">
+        Delivery
+      </h2>
+      <address class="not-italic">
+        {a.fullName}
+        <br />
+        {a.line1}
+        <br />
+        {a.line2 && (
+          <>
+            {a.line2}
+            <br />
+          </>
+        )}
+        {cityLine}
+        <br />
+        {country}
+      </address>
+      <p class="mt-2">{deliveryLabel(order.delivery)} delivery</p>
+      <p class="mt-2 text-app-muted">
+        Paid with {order.payment.brand} ending in {order.payment.last4}
+      </p>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,210 @@
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/inter';
+@import './tokens.css';
+@import 'tailwindcss';
+
+/* Map design tokens to Tailwind utilities. Terminal chrome: bg-bg, text-muted, border-line, text-pass…
+   Practice apps: bg-app-bg, bg-app-surface, text-app-text, bg-app-accent, text-app-on-accent… */
+@theme inline {
+  --color-bg: var(--term-bg);
+  --color-surface: var(--term-surface);
+  --color-raised: var(--term-raised);
+  --color-line: var(--term-line);
+  --color-line-strong: var(--term-line-strong);
+  --color-text: var(--term-text);
+  --color-bright: var(--term-bright);
+  --color-muted: var(--term-muted);
+  --color-dim: var(--term-dim);
+  --color-pass: var(--term-pass);
+  --color-pending: var(--term-pending);
+  --color-fail: var(--term-fail);
+  --color-info: var(--term-info);
+  --color-purple: var(--term-purple);
+
+  --color-app-bg: var(--app-bg);
+  --color-app-surface: var(--app-surface);
+  --color-app-raised: var(--app-raised);
+  --color-app-line: var(--app-line);
+  --color-app-line-strong: var(--app-line-strong);
+  --color-app-text: var(--app-text);
+  --color-app-muted: var(--app-muted);
+  --color-app-accent: var(--app-accent);
+  --color-app-on-accent: var(--app-on-accent);
+  --color-app-success: var(--app-success);
+  --color-app-danger: var(--app-danger);
+  --color-app-warning: var(--app-warning);
+
+  --font-mono: var(--font-mono);
+  --font-prose: var(--font-prose);
+  --font-app: var(--font-app);
+  --radius-term: var(--term-radius);
+}
+
+@layer base {
+  html {
+    background: var(--term-bg);
+    color: var(--term-text);
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--term-pass) 35%, transparent);
+  }
+  a {
+    color: var(--term-info);
+  }
+  :focus-visible {
+    outline: 2px solid var(--term-info);
+    outline-offset: 2px;
+  }
+  /* Practice apps: product typography and their own link color. The page behind them (overscroll, short
+     iframe documents) takes the app background too, not the terminal one. */
+  html:has(> body.app-root) {
+    background: var(--app-bg);
+  }
+  .app-root {
+    background: var(--app-bg);
+    color: var(--app-text);
+    font-family: var(--font-app);
+    color-scheme: light;
+  }
+  .app-root a {
+    color: var(--app-accent);
+  }
+  .app-root :focus-visible {
+    outline-color: var(--app-accent);
+  }
+}
+
+@layer components {
+  /* Terminal chrome form controls. */
+  .term-input {
+    width: 100%;
+    border: 1px solid var(--term-line-strong);
+    border-radius: var(--term-radius);
+    background: var(--term-bg);
+    color: var(--term-bright);
+    padding: 0.5rem 0.75rem;
+  }
+  .term-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--term-pass);
+    border-radius: var(--term-radius);
+    color: var(--term-pass);
+    padding: 0.45rem 1rem;
+    cursor: pointer;
+  }
+  .term-btn:hover {
+    background: color-mix(in srgb, var(--term-pass) 12%, transparent);
+  }
+  .term-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .term-btn-quiet {
+    border-color: var(--term-line-strong);
+    color: var(--term-text);
+  }
+
+  /* Practice app controls. */
+  .app-input {
+    width: 100%;
+    border: 1px solid var(--app-line-strong);
+    border-radius: 0.5rem;
+    background: var(--app-surface);
+    color: var(--app-text);
+    padding: 0.5rem 0.75rem;
+  }
+  .app-input[aria-invalid='true'] {
+    border-color: var(--app-danger);
+  }
+  .app-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    background: var(--app-accent);
+    color: var(--app-on-accent);
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+  }
+  .app-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .app-btn-secondary {
+    background: var(--app-surface);
+    color: var(--app-text);
+    border: 1px solid var(--app-line-strong);
+  }
+  .app-btn-danger {
+    background: var(--app-danger);
+  }
+  .app-card {
+    background: var(--app-surface);
+    border: 1px solid var(--app-line);
+    border-radius: 0.75rem;
+  }
+
+  /* Long-form text (challenge briefs, docs). */
+  .prose-term {
+    font-family: var(--font-prose);
+    line-height: 1.7;
+    max-width: 72ch;
+  }
+  .prose-term :where(h2, h3) {
+    font-family: var(--font-mono);
+    color: var(--term-bright);
+    font-weight: 600;
+    margin: 1.75rem 0 0.6rem;
+  }
+  .prose-term :where(p, ul, ol) {
+    margin: 0 0 1rem;
+  }
+  .prose-term :where(ul, ol) {
+    padding-left: 1.4rem;
+  }
+  .prose-term ul {
+    list-style: '›  ';
+  }
+  .prose-term ol {
+    list-style: decimal;
+  }
+  .prose-term li::marker {
+    color: var(--term-pass);
+  }
+  .prose-term code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    color: var(--term-purple);
+    background: var(--term-raised);
+    border: 1px solid var(--term-line);
+    border-radius: 4px;
+    padding: 0.1em 0.35em;
+    overflow-wrap: anywhere;
+  }
+  .code-block {
+    overflow-x: auto;
+    border: 1px solid var(--term-line);
+    border-radius: var(--term-radius);
+    background: var(--term-raised);
+    padding: 1rem;
+    font-size: 0.8rem;
+    line-height: 1.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,12 @@
+---
+import WidgetPage from '~/apps/widgets/WidgetPage.astro';
+import TabsLab from '~/apps/widgets/islands/TabsLab';
+---
+
+<WidgetPage topic="tabs">
+  <Fragment slot="intro">
+    New tabs and popups are new <code>Page</code> objects in the same browser context. Start waiting for the
+    <code>page</code> (or <code>popup</code>) event before the click that opens one, then await it.
+  </Fragment>
+  <TabsLab client:load />
+</WidgetPage>

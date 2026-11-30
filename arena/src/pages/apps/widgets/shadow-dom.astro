@@ -1,0 +1,38 @@
+---
+import WidgetPage from '~/apps/widgets/WidgetPage.astro';
+import { Panel } from '~/apps/widgets/islands/ui';
+---
+
+<WidgetPage topic="shadow-dom">
+  <Fragment slot="intro">
+    These widgets are custom elements that render into a shadow root, the way many design systems and
+    third-party widgets do. Playwright's role, label and text locators pierce <em>open</em> shadow roots for
+    you; XPath does not.
+  </Fragment>
+
+  <Panel title="Billing" description="An open shadow root containing a whole form.">
+    <wl-billing-form></wl-billing-form>
+  </Panel>
+
+  <Panel
+    title="Team directory"
+    description="Shadow inside shadow: each member badge has its own shadow root."
+  >
+    <wl-team-card team="Platform"></wl-team-card>
+  </Panel>
+
+  <Panel title="Security" description="A closed shadow root, for comparison.">
+    <p class="rounded border border-app-warning px-3 py-2 text-sm text-app-warning">
+      Note: this widget uses <code>attachShadow(&#123; mode: 'closed' &#125;)</code>. Its contents are hidden
+      from page scripts (<code>element.shadowRoot</code> is <code>null</code>) and Playwright can't locate
+      anything inside it. Test a widget like this through its public behaviour, or ask its authors for an open
+      root in test builds.
+    </p>
+    <wl-recovery-codes></wl-recovery-codes>
+  </Panel>
+</WidgetPage>
+
+<script>
+  import { defineWidgetElements } from '~/apps/widgets/elements';
+  defineWidgetElements();
+</script>

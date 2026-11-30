@@ -1,0 +1,32 @@
+---
+import type { Challenge } from '~/lib/registry';
+import { getApp } from '~/lib/registry';
+import DifficultyBadge from './DifficultyBadge.astro';
+
+interface Props {
+  challenge: Challenge;
+  solved: boolean;
+}
+const { challenge, solved } = Astro.props;
+const app = getApp(challenge.app);
+---
+
+<li class="flex flex-col gap-3 rounded-term border border-line bg-surface p-4">
+  <div class="flex flex-wrap items-center gap-2 text-xs text-dim">
+    <span>{app?.name ?? challenge.app}</span>
+    <DifficultyBadge level={challenge.difficulty} />
+    <span>+{challenge.xp} xp</span>
+    {solved && <span class="text-pass">✓ solved</span>}
+  </div>
+  <h3 class="text-bright">
+    <a href={`/challenges/${challenge.slug}`} class="text-bright! no-underline hover:text-pass!">
+      {challenge.title}
+    </a>
+  </h3>
+  <p class="font-prose text-sm text-muted">{challenge.summary}</p>
+  <ul class="mt-auto flex flex-wrap gap-1.5" aria-label="Skills">
+    {challenge.skills.map((s) => (
+      <li class="rounded-term bg-raised px-1.5 py-0.5 text-xs text-purple">{s}</li>
+    ))}
+  </ul>
+</li>

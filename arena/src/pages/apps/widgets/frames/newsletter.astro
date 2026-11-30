@@ -1,0 +1,41 @@
+---
+import FrameShell from '~/apps/widgets/FrameShell.astro';
+---
+
+<FrameShell title="Newsletter signup">
+  <h1 class="mb-2 text-base font-semibold">Get the product newsletter</h1>
+  <form id="newsletter" class="flex flex-col gap-2" novalidate>
+    <label class="flex flex-col gap-1 text-sm">
+      Work email
+      <input name="email" type="email" class="app-input" />
+    </label>
+    <label class="flex flex-col gap-1 text-sm">
+      Frequency
+      <select name="frequency" class="app-input">
+        <option>Weekly digest</option>
+        <option>Monthly roundup</option>
+      </select>
+    </label>
+    <div>
+      <button type="submit" class="app-btn" disabled>
+        Subscribe
+      </button>
+    </div>
+    <p role="status" class="min-h-6 text-sm"></p>
+  </form>
+</FrameShell>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#newsletter')!;
+  const status = form.querySelector<HTMLElement>('[role="status"]')!;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const email = String(data.get('email') ?? '').trim();
+    status.textContent = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
+      ? `Subscribed ${email} to the ${String(data.get('frequency')).toLowerCase()}.`
+      : 'Enter a valid work email.';
+  });
+  // The button ships disabled so it can't do a native submit before this script runs.
+  form.querySelector('button')!.disabled = false;
+</script>

@@ -1,0 +1,63 @@
+---
+import AppLayout from '../../../../layouts/AppLayout.astro';
+import ShopBar from '../../../../apps/shop/components/ShopBar.astro';
+import StatusBadge from '../../../../apps/shop/components/StatusBadge.astro';
+import { cartCount, ensureShopUser, listOrders } from '~/apps/shop/server';
+import { formatDate, formatMoney, SHOP_NAV, SHOP_PATH } from '~/apps/shop/format';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(`/login?next=${encodeURIComponent(Astro.url.pathname)}`);
+await ensureShopUser(user);
+const orders = await listOrders(user.id, 1, 50);
+const count = await cartCount(user.id);
+---
+
+<AppLayout app="shop" title="Orders" nav={SHOP_NAV}>
+  <ShopBar cartCount={count} />
+  <h1 class="mb-6 text-2xl font-bold">Your orders</h1>
+  {orders.items.length === 0 ? (
+    <p class="text-app-muted">
+      You haven’t ordered anything yet. <a href={SHOP_PATH}>Start shopping</a>
+    </p>
+  ) : (
+    <div class="app-card overflow-x-auto">
+      <table class="w-full min-w-120 text-left text-sm">
+        <caption class="sr-only">Order history, newest first</caption>
+        <thead class="bg-app-raised text-app-muted">
+          <tr>
+            <th scope="col" class="px-4 py-2 font-medium">
+              Order
+            </th>
+            <th scope="col" class="px-4 py-2 font-medium">
+              Date
+            </th>
+            <th scope="col" class="px-4 py-2 font-medium">
+              Items
+            </th>
+            <th scope="col" class="px-4 py-2 text-right font-medium">
+              Total
+            </th>
+            <th scope="col" class="px-4 py-2 font-medium">
+              Status
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {orders.items.map((o) => (
+            <tr class="border-t border-app-line">
+              <th scope="row" class="px-4 py-3 font-semibold">
+                <a href={`${SHOP_PATH}/orders/${o.id}`}>{o.number}</a>
+              </th>
+              <td class="px-4 py-3">{formatDate(o.createdAt)}</td>
+              <td class="px-4 py-3">{o.itemCount}</td>
+              <td class="px-4 py-3 text-right">{formatMoney(o.totalCents)}</td>
+              <td class="px-4 py-3">
+                <StatusBadge status={o.status} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</AppLayout>

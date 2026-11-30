@@ -1,0 +1,73 @@
+---
+import WidgetPage from '~/apps/widgets/WidgetPage.astro';
+
+const plans = [
+  {
+    name: 'Starter',
+    price: '€0',
+    period: 'forever',
+    features: ['3 projects', '1 GB storage', 'Community support'],
+  },
+  {
+    name: 'Team',
+    price: '€24',
+    period: 'per seat / month',
+    features: ['Unlimited projects', '100 GB storage', 'Email support', 'SSO'],
+    featured: true,
+  },
+  {
+    name: 'Enterprise',
+    price: 'Custom',
+    period: 'billed yearly',
+    features: ['Everything in Team', 'Audit log', 'Dedicated manager'],
+  },
+];
+// The one thing on this page that changes: mask it in your screenshot.
+const renderedAt = new Date().toISOString().replace('T', ' ').slice(0, 19);
+---
+
+<WidgetPage topic="visual">
+  <Fragment slot="intro">
+    Everything here is fixed: no animation, no random data, no web fonts loading late. Only the "Prices
+    checked" timestamp changes on each load, so mask it (<code>mask: [page.getByTestId('rendered-at')]</code>)
+    when you take a snapshot.
+  </Fragment>
+
+  <section aria-labelledby="pricing-h" class="app-card p-5" data-testid="pricing">
+    <h2 id="pricing-h" class="mb-4 text-lg font-semibold">
+      Pricing
+    </h2>
+    <ul class="grid gap-4 md:grid-cols-3" aria-label="Plans">
+      {plans.map((p) => (
+        <li
+          class:list={[
+            'flex flex-col gap-2 rounded-lg border p-4',
+            p.featured ? 'border-2 border-app-accent' : 'border-app-line',
+          ]}
+        >
+          <h3 class="font-semibold">
+            {p.name}
+            {p.featured && (
+              <span class="ml-2 rounded bg-app-accent px-1.5 py-0.5 text-xs text-app-on-accent">Popular</span>
+            )}
+          </h3>
+          <p>
+            <span class="text-2xl font-bold">{p.price}</span>{' '}
+            <span class="text-sm text-app-muted">{p.period}</span>
+          </p>
+          <ul class="list-disc pl-5 text-sm">
+            {p.features.map((f) => (
+              <li>{f}</li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-4 text-xs text-app-muted">
+      Prices checked{' '}
+      <span data-testid="rendered-at" class="font-mono">
+        {renderedAt} UTC
+      </span>
+    </p>
+  </section>
+</WidgetPage>

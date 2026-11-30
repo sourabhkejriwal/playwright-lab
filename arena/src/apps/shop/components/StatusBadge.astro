@@ -1,0 +1,19 @@
+---
+import { STATUS_LABEL } from '../format';
+
+interface Props {
+  status: string;
+}
+const { status } = Astro.props;
+const tone: Record<string, string> = {
+  processing: 'text-app-warning',
+  shipped: 'text-app-accent',
+  delivered: 'text-app-success',
+};
+---
+
+<span
+  class:list={['inline-block rounded-full bg-app-raised px-2 py-0.5 text-xs font-semibold', tone[status]]}
+>
+  {STATUS_LABEL[status] ?? status}
+</span>

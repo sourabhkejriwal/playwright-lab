@@ -1,0 +1,78 @@
+---
+import WidgetPage from '~/apps/widgets/WidgetPage.astro';
+import { Panel, Status } from '~/apps/widgets/islands/ui';
+---
+
+<WidgetPage topic="frames">
+  <Fragment slot="intro">
+    Locators never cross into an iframe on their own. Enter each frame with <code>frameLocator()</code> or
+    <code>locator.contentFrame()</code>, one level at a time; the frames' <code>title</code> attributes make
+    good handles.
+  </Fragment>
+
+  <Panel title="Embedded newsletter form" description="The whole form lives inside an iframe.">
+    <iframe
+      src="/apps/widgets/frames/newsletter"
+      title="Newsletter signup"
+      class="h-72 w-full rounded border border-app-line bg-app-surface"
+    ></iframe>
+  </Panel>
+
+  <Panel
+    title="Partner rewards"
+    description="The voucher code is two frames deep: the partner portal frame embeds a rewards frame."
+  >
+    <iframe
+      src="/apps/widgets/frames/partner"
+      title="Partner portal"
+      class="h-64 w-full rounded border border-app-line bg-app-surface"
+    ></iframe>
+  </Panel>
+
+  <Panel
+    title="Email editor"
+    description="The preview is a same-origin iframe; this page rewrites its content when you click Update preview."
+  >
+    <form id="preview-form" class="flex flex-col gap-2 sm:flex-row sm:items-end">
+      <label class="flex flex-1 flex-col gap-1 text-sm">
+        Headline
+        <input name="headline" class="app-input" value="Your weekly summary" />
+      </label>
+      <button type="submit" class="app-btn" disabled>
+        Update preview
+      </button>
+    </form>
+    <iframe
+      id="preview-frame"
+      src="/apps/widgets/frames/preview"
+      title="Email preview"
+      class="h-48 w-full rounded border border-app-line bg-app-surface"
+    ></iframe>
+    <div id="preview-status">
+      <Status />
+    </div>
+  </Panel>
+</WidgetPage>
+
+<script>
+  // The parent reaches into the same-origin frame's document directly (cross-origin frames forbid this).
+  const form = document.querySelector<HTMLFormElement>('#preview-form')!;
+  const frame = document.querySelector<HTMLIFrameElement>('#preview-frame')!;
+  const status = document.querySelector<HTMLElement>('#preview-status [role="status"]')!;
+  let revisions = 0;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const doc = frame.contentDocument;
+    const headline = String(new FormData(form).get('headline') ?? '').trim() || 'Untitled email';
+    if (!doc?.getElementById('headline')) {
+      status.textContent = 'The preview is still loading. Try again in a moment.';
+      return;
+    }
+    revisions += 1;
+    doc.getElementById('headline')!.textContent = headline;
+    doc.getElementById('revision')!.textContent = `Revision ${revisions}`;
+    status.textContent = `Preview updated (revision ${revisions}).`;
+  });
+  // The button ships disabled so it can't do a native submit before this script runs.
+  form.querySelector('button')!.disabled = false;
+</script>

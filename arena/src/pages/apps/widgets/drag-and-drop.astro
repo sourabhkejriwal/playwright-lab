@@ -1,0 +1,12 @@
+---
+import WidgetPage from '~/apps/widgets/WidgetPage.astro';
+import DragDropLab from '~/apps/widgets/islands/DragDropLab';
+---
+
+<WidgetPage topic="drag-and-drop">
+  <Fragment slot="intro">
+    Both widgets use the browser's own drag and drop events, so <code>locator.dragTo(target)</code> works. For
+    libraries that listen to pointer events instead, drive <code>page.mouse</code> step by step.
+  </Fragment>
+  <DragDropLab client:load />
+</WidgetPage>

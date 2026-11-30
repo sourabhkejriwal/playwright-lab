@@ -1,0 +1,18 @@
+---
+import AppLayout from '~/layouts/AppLayout.astro';
+import Payees from '~/apps/bank/islands/Payees';
+import { bankNav } from '~/apps/bank/meta';
+import { ensureSeeded, listPayees } from '~/apps/bank/server';
+
+const user = Astro.locals.user!;
+await ensureSeeded(user);
+const payees = await listPayees(user.id);
+---
+
+<AppLayout app="bank" title="Payees" nav={bankNav}>
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold">Payees</h1>
+    <p class="text-sm text-app-muted">The people and companies you send money to.</p>
+  </div>
+  <Payees client:load payees={payees} />
+</AppLayout>

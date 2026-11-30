@@ -1,0 +1,78 @@
+---
+/**
+ * Shell for a practice app: a thin arena strip (so learners can get back) above the app's own header.
+ * The app itself looks like an ordinary light product UI; set its accent in tokens.css with [data-app].
+ */
+import '../styles/global.css';
+import DemoDbBanner from '../components/DemoDbBanner.astro';
+import { getApp } from '~/lib/registry';
+
+interface Props {
+  /** App id (folder under src/apps). */
+  app: string;
+  /** Page title, e.g. "Transfers". */
+  title: string;
+  /** The app's main navigation. */
+  nav?: { href: string; label: string }[];
+}
+const { app: appId, title, nav = [] } = Astro.props;
+const app = getApp(appId);
+const user = Astro.locals.user;
+const current = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{`${title} · ${app?.name ?? appId}`}</title>
+  </head>
+  <body class="app-root flex min-h-dvh flex-col" data-app={appId}>
+    <DemoDbBanner />
+    <div class="bg-bg px-4 py-1.5 font-mono text-xs text-muted">
+      <div class="mx-auto flex max-w-6xl justify-between gap-3">
+        <a href="/challenges" class="text-muted no-underline hover:text-bright">
+          <span class="text-pass">$</span> arena / challenges
+        </a>
+        <span class="text-dim">practice app · {app?.name ?? appId}</span>
+      </div>
+    </div>
+    <header class="border-b border-app-line bg-app-surface">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3">
+        <a href={app?.path ?? '/'} class="text-lg font-bold text-app-text! no-underline">
+          {app?.name ?? appId}
+        </a>
+        {nav.length > 0 && (
+          <nav aria-label={`${app?.name ?? appId} navigation`}>
+            <ul class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              {nav.map(({ href, label }) => {
+                const active = current === href || (href !== app?.path && current.startsWith(`${href}/`));
+                return (
+                  <li>
+                    <a
+                      href={href}
+                      aria-current={active ? 'page' : undefined}
+                      class:list={[
+                        'no-underline',
+                        active ? 'font-semibold text-app-accent' : 'text-app-muted! hover:text-app-text!',
+                      ]}
+                    >
+                      {label}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        )}
+        {user && <span class="text-sm text-app-muted">Signed in as {user.name}</span>}
+      </div>
+    </header>
+    <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+      <slot />
+    </main>
+  </body>
+</html>

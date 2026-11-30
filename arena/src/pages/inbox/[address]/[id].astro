@@ -1,0 +1,53 @@
+---
+import ArenaLayout from '../../../layouts/ArenaLayout.astro';
+import { addressFromParam, getInboxMessage, inboxPath } from '~/lib/email/inbox';
+
+const address = addressFromParam(Astro.params.address);
+const message = await getInboxMessage(address, Astro.params.id ?? '');
+if (!message) return new Response(null, { status: 404, statusText: 'Not found' });
+
+const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// Plain text with its links made clickable.
+const textHtml = escape(message.text).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}">${u}</a>`);
+// The HTML version runs in a sandboxed iframe (no scripts, no access to this page); its links open new tabs.
+const srcdoc = message.html ? message.html.replace(/<head>/i, '<head><base target="_blank">') : null;
+const base = inboxPath(address);
+---
+
+<ArenaLayout title={message.subject}>
+  <nav aria-label="Breadcrumb" class="mb-4 text-sm text-dim">
+    <a href="/inbox">inbox</a> / <a href={base}>{address}</a>
+  </nav>
+  <article aria-labelledby="mail-subject" class="max-w-3xl">
+    <h1 id="mail-subject" class="text-2xl text-bright">
+      {message.subject}
+    </h1>
+    <dl class="mt-3 grid gap-1 text-sm sm:grid-cols-[4rem_1fr]">
+      <dt class="text-dim">to</dt>
+      <dd class="break-all">{message.to}</dd>
+      <dt class="text-dim">sent</dt>
+      <dd>
+        {new Date(message.createdAt).toLocaleString('en-GB', {
+          timeZone: 'UTC',
+          dateStyle: 'medium',
+          timeStyle: 'medium',
+        })}
+        UTC
+      </dd>
+    </dl>
+    {srcdoc && (
+      <iframe
+        title="Email message"
+        srcdoc={srcdoc}
+        sandbox="allow-popups allow-popups-to-escape-sandbox"
+        class="mt-6 h-[32rem] w-full rounded-term border border-line bg-bright"
+      />
+    )}
+    <section aria-labelledby="plain-h" class="mt-6">
+      <h2 id="plain-h" class="mb-2 text-sm text-dim">
+        plain text
+      </h2>
+      <pre class="code-block whitespace-pre-wrap break-words font-mono text-text"><Fragment set:html={textHtml} /></pre>
+    </section>
+  </article>
+</ArenaLayout>

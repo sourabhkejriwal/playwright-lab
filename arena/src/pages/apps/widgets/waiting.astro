@@ -1,0 +1,16 @@
+---
+import { randomBytes } from 'node:crypto';
+import WidgetPage from '~/apps/widgets/WidgetPage.astro';
+import WaitingLab from '~/apps/widgets/islands/WaitingLab';
+
+// A fresh suffix per request: the point of the coupon form is that its ids are never the same twice.
+const idSuffix = randomBytes(3).toString('hex');
+---
+
+<WidgetPage topic="waiting">
+  <Fragment slot="intro">
+    Every Playwright action waits for its element to be attached, visible, stable and enabled, and web-first
+    assertions retry until they pass. None of these widgets needs a <code>waitForTimeout()</code>.
+  </Fragment>
+  <WaitingLab client:load idSuffix={idSuffix} />
+</WidgetPage>

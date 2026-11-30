@@ -1,0 +1,96 @@
+---
+import ArenaLayout from '../../layouts/ArenaLayout.astro';
+import TwoFactorSettings from '../../islands/account/TwoFactorSettings';
+import ChangePasswordForm from '../../islands/account/ChangePasswordForm';
+import ApiTokens from '../../islands/account/ApiTokens';
+import Sessions from '../../islands/account/Sessions';
+import ResendVerification from '../../islands/account/ResendVerification';
+import { PASSWORD_RULES } from '~/lib/auth/password';
+import { currentSessionId, listSessions, securityStatus } from '~/lib/auth/account';
+import { listApiTokens } from '~/lib/auth/api-tokens';
+
+const user = Astro.locals.user!;
+const welcome = Astro.url.searchParams.has('welcome');
+const verified = Astro.url.searchParams.get('verified');
+const security = await securityStatus(user);
+const { items: tokens } = await listApiTokens(user.id);
+const sessions = await listSessions(user.id, await currentSessionId(Astro.cookies));
+const sectionClass = 'mb-8 rounded-term border border-line bg-surface p-5';
+---
+
+<ArenaLayout title="Account">
+  <p class="text-sm text-dim">$ cat ~/.profile</p>
+  <h1 class="mb-6 text-2xl text-bright">Account</h1>
+  {welcome && (
+    <p role="status" class="mb-6 text-pass">
+      Welcome, {user.name}! Your account is ready.
+    </p>
+  )}
+  {verified === '1' && (
+    <p role="status" class="mb-6 text-pass">
+      Your email address is verified.
+    </p>
+  )}
+
+  {!user.emailVerified && (
+    <aside aria-label="Email verification" class="mb-8 rounded-term border border-pending/60 bg-raised p-4">
+      <p class="mb-3 text-sm text-pending">
+        Your email address isn't verified yet. We sent a link to {user.email}. Verifying is optional.
+      </p>
+      <ResendVerification client:only="react" />
+    </aside>
+  )}
+
+  <section aria-labelledby="profile-h" class={sectionClass}>
+    <h2 id="profile-h" class="mb-3 text-bright">
+      Profile
+    </h2>
+    <dl class="grid gap-2 text-sm sm:grid-cols-[10rem_1fr]">
+      <dt class="text-dim">Name</dt>
+      <dd>{user.name}</dd>
+      <dt class="text-dim">Email</dt>
+      <dd class="break-all">
+        {user.email}{' '}
+        <span class={user.emailVerified ? 'text-pass' : 'text-pending'}>
+          ({user.emailVerified ? 'verified' : 'not verified'})
+        </span>
+      </dd>
+      <dt class="text-dim">Member since</dt>
+      <dd>{new Date(user.createdAt).toLocaleDateString('en-GB')}</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="security-h" class={sectionClass}>
+    <h2 id="security-h" class="mb-3 text-bright">
+      Security
+    </h2>
+    <TwoFactorSettings client:only="react" initial={security} email={user.email} />
+  </section>
+
+  <section aria-labelledby="password-h" class={sectionClass}>
+    <h2 id="password-h" class="mb-3 text-bright">
+      Password
+    </h2>
+    <ChangePasswordForm client:only="react" passwordRules={PASSWORD_RULES} />
+  </section>
+
+  <section aria-labelledby="tokens-h" class={sectionClass}>
+    <h2 id="tokens-h" class="mb-3 text-bright">
+      API tokens
+    </h2>
+    <ApiTokens client:only="react" initial={tokens} />
+  </section>
+
+  <section aria-labelledby="sessions-h" class={sectionClass}>
+    <h2 id="sessions-h" class="mb-3 text-bright">
+      Sessions
+    </h2>
+    <Sessions client:only="react" initial={sessions} />
+  </section>
+
+  <form method="post" action="/api/auth/logout">
+    <button type="submit" class="term-btn term-btn-quiet">
+      Log out
+    </button>
+  </form>
+</ArenaLayout>

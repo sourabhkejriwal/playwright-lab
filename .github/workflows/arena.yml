@@ -1,0 +1,76 @@
+name: Arena
+
+# The full-stack practice arena in arena/. Vercel builds and deploys it from its Git integration;
+# this workflow tests every change, and smoke-tests production after each production deploy.
+on:
+  push:
+    branches: [main]
+    paths: ['arena/**', '.github/workflows/arena.yml']
+  pull_request:
+    paths: ['arena/**', '.github/workflows/arena.yml']
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arena-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: arena
+
+jobs:
+  test:
+    name: Types, format and tests
+    if: github.event_name != 'deployment_status'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: arena/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: arena/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm check
+      - run: pnpm exec playwright install --with-deps chromium
+      # Builds, starts the Node server with an in-memory database, and runs every spec.
+      - run: pnpm test
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: arena-playwright-report
+          path: arena/playwright-report/
+          retention-days: 14
+
+  production-smoke:
+    name: Smoke-test production
+    # Vercel reports deployments to GitHub; run once a production deploy has succeeded.
+    if: >-
+      github.event_name == 'deployment_status' &&
+      github.event.deployment_status.state == 'success' &&
+      startsWith(github.event.deployment.environment, 'Production') &&
+      contains(github.event.deployment.environment, 'playwright-lab-arena')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: arena/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: arena/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test tests/platform
+        env:
+          BASE_URL: https://playwright-lab-arena.vercel.app

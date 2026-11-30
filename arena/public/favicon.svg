@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 32 32">
+  <title>playwright-lab</title>
+  <!-- Colors copy the bg, line-strong, pass and bright values from tokens.css, which a favicon can't read. -->
+  <rect x=".75" y=".75" width="30.5" height="30.5" rx="5.25" fill="#0b0e14" stroke="#344050" stroke-width="1.5" />
+  <path
+    d="M16 11.5C16 9.5 14 8.5 11.5 8.5S7 9.8 7 12c0 2.2 2 3.2 4.5 4s4.5 1.8 4.5 4c0 2.2-2 3.5-4.5 3.5S7 22.5 7 20.5M11.5 5.5v21"
+    stroke="#3fb950"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <rect x="19" y="23.5" width="8.5" height="3" rx=".5" fill="#f3f6f9" />
+</svg>

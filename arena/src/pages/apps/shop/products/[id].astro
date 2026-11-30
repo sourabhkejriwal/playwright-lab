@@ -1,0 +1,39 @@
+---
+import AppLayout from '../../../../layouts/AppLayout.astro';
+import ShopBar from '../../../../apps/shop/components/ShopBar.astro';
+import ProductView from '../../../../apps/shop/islands/ProductView';
+import Reviews from '../../../../apps/shop/islands/Reviews';
+import { cartCount, ensureShopUser, getProduct } from '~/apps/shop/server';
+import { categoryLabel } from '~/apps/shop/types';
+import { SHOP_NAV, SHOP_PATH } from '~/apps/shop/format';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(`/login?next=${encodeURIComponent(Astro.url.pathname)}`);
+await ensureShopUser(user);
+const product = await getProduct(Astro.params.id ?? '', user.id);
+if (!product) return new Response(null, { status: 404, statusText: 'Not found' });
+const count = await cartCount(user.id);
+---
+
+<AppLayout app="shop" title={product.name} nav={SHOP_NAV}>
+  <ShopBar cartCount={count} />
+  <nav aria-label="Breadcrumb" class="mb-5 text-sm text-app-muted">
+    <ol class="flex flex-wrap gap-1.5">
+      <li>
+        <a href={SHOP_PATH}>Shop</a>
+        <span aria-hidden="true" class="ml-1.5">
+          /
+        </span>
+      </li>
+      <li>
+        <a href={`${SHOP_PATH}?category=${product.category}`}>{categoryLabel(product.category)}</a>
+        <span aria-hidden="true" class="ml-1.5">
+          /
+        </span>
+      </li>
+      <li aria-current="page">{product.name}</li>
+    </ol>
+  </nav>
+  <ProductView client:load product={product} />
+  <Reviews client:load productId={product.id} initial={product.reviews} />
+</AppLayout>

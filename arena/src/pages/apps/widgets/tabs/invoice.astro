@@ -1,0 +1,45 @@
+---
+import AppLayout from '~/layouts/AppLayout.astro';
+
+const number = Astro.url.searchParams.get('number') ?? '';
+const known = number === 'INV-2026-0042';
+const lines = [
+  { item: 'Team plan, 12 seats', amount: '€1,080.00' },
+  { item: 'Priority support', amount: '€120.00' },
+  { item: 'VAT (7%)', amount: '€84.50' },
+];
+---
+
+<AppLayout app="widgets" title={known ? `Invoice ${number}` : 'Invoice'}>
+  {known ? (
+    <article class="app-card max-w-lg p-5" aria-labelledby="invoice-h">
+      <h1 id="invoice-h" class="mb-1 text-2xl font-bold">
+        Invoice {number}
+      </h1>
+      <p class="mb-4 text-sm text-app-muted">Issued 30 November 2026 · due in 14 days</p>
+      <table class="w-full text-sm">
+        <caption class="sr-only">Invoice lines</caption>
+        <thead>
+          <tr class="border-b border-app-line text-left">
+            <th class="py-1">Item</th>
+            <th class="py-1 text-right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map((l) => (
+            <tr class="border-b border-app-line">
+              <td class="py-1">{l.item}</td>
+              <td class="py-1 text-right">{l.amount}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="mt-4 text-right font-semibold">Total due: €1,284.50</p>
+    </article>
+  ) : (
+    <>
+      <h1 class="mb-2 text-2xl font-bold">Invoice</h1>
+      <p role="alert">No invoice with that number.</p>
+    </>
+  )}
+</AppLayout>
