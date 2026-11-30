@@ -37,7 +37,7 @@ export const POST: APIRoute = async ({ cookies, request }) => {
     if (!row.totp_enabled_at || !row.totp_secret_enc) {
       return apiError(409, 'method_not_enabled', 'The authenticator app is not turned on for this account.');
     }
-    const result = await checkTotp(row.id, decryptSecret(row.totp_secret_enc), code);
+    const result = await checkTotp(row.id, decryptSecret(row.totp_secret_enc), code, row.is_demo);
     if (result === 'reused') {
       problem = { code: 'code_reused', message: 'That code was already used. Wait for the next one.' };
     } else if (result === 'invalid') problem = { code: 'invalid_code', message: 'That code is incorrect.' };
@@ -45,7 +45,7 @@ export const POST: APIRoute = async ({ cookies, request }) => {
     if (!row.email_otp_enabled_at) {
       return apiError(409, 'method_not_enabled', 'Email codes are not turned on for this account.');
     }
-    const result = await checkEmailCode(row.id, 'login', code);
+    const result = await checkEmailCode(row.id, 'login', code, row.is_demo);
     if (result === 'expired') {
       problem = {
         code: 'code_expired',

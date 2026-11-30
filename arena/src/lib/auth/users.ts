@@ -8,6 +8,8 @@ export interface User {
   emailVerified: boolean;
   totpEnabled: boolean;
   emailOtpEnabled: boolean;
+  /** A shared demo account with published credentials (see src/lib/auth/demo.ts). */
+  isDemo: boolean;
   createdAt: string;
 }
 
@@ -20,6 +22,8 @@ export interface UserRow {
   totp_secret_enc: string | null;
   totp_enabled_at: Date | null;
   email_otp_enabled_at: Date | null;
+  is_demo: boolean;
+  locked_at: Date | null;
   created_at: Date;
 }
 
@@ -31,6 +35,7 @@ export function toUser(row: UserRow): User {
     emailVerified: !!row.email_verified_at,
     totpEnabled: !!row.totp_enabled_at,
     emailOtpEnabled: !!row.email_otp_enabled_at,
+    isDemo: !!row.is_demo,
     createdAt: new Date(row.created_at).toISOString(),
   };
 }

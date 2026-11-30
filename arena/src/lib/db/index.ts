@@ -10,6 +10,7 @@
  * - Every row a practice app owns has a `user_id` column, so each account gets its own sandbox.
  */
 import { runMigrations } from './migrate';
+import { ensureDemoAccounts } from '../auth/demo';
 
 export type Row = Record<string, unknown>;
 
@@ -104,6 +105,7 @@ export function getDb(): Promise<Db> {
     const url = process.env.DATABASE_URL;
     const db = url ? await createPg(url) : await createPglite();
     await runMigrations(db, !!url);
+    await ensureDemoAccounts(db);
     return db;
   })().catch((error) => {
     globalForDb.__arenaDb = undefined;

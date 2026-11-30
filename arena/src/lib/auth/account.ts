@@ -11,15 +11,18 @@ import { verifyPassword } from './password';
 import { SESSION_COOKIE } from './session';
 import { findUserById, type User } from './users';
 import { createLinkToken } from './link-tokens';
+import { demoAccountForbidden } from './demo';
 import { remainingRecoveryCodes } from './recovery';
 
 /**
  * Like requireUser(), but security settings (two-factor, password, new API tokens) also need a real session:
  * an API token alone gets 403, so a leaked token can't lock its owner out or mint more tokens.
+ * Shared demo accounts get 403 demo_account: one visitor must not lock the others out.
  */
 export function requireSessionUser(locals: App.Locals): User | Response {
   const user = requireUser(locals);
   if (user instanceof Response) return user;
+  if (user.isDemo) return demoAccountForbidden();
   if (locals.authVia !== 'session') {
     return apiError(
       403,

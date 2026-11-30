@@ -34,11 +34,17 @@ export async function loginMethods(row: UserRow): Promise<MfaMethod[]> {
   return methods;
 }
 
-export async function startPendingLogin(cookies: AstroCookies, userId: string): Promise<void> {
+/** `shared`: a demo account many people sign in to at once, so one login must not cancel another's. */
+export async function startPendingLogin(
+  cookies: AstroCookies,
+  userId: string,
+  shared = false,
+): Promise<void> {
   const db = await getDb();
   const token = randomToken();
-  // One pending login per user at a time.
-  await db.query('DELETE FROM auth_pending_logins WHERE user_id = $1 OR expires_at < now()', [userId]);
+  // One pending login per user at a time (except on shared demo accounts).
+  if (shared) await db.query('DELETE FROM auth_pending_logins WHERE expires_at < now()');
+  else await db.query('DELETE FROM auth_pending_logins WHERE user_id = $1 OR expires_at < now()', [userId]);
   await db.query(
     `INSERT INTO auth_pending_logins (id, token_hash, user_id, expires_at)
      VALUES ($1, $2, $3, now() + make_interval(mins => $4))`,

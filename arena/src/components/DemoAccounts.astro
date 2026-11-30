@@ -1,0 +1,44 @@
+---
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, DEMO_TOTP_SECRET } from '~/lib/auth/demo';
+
+const kindLabel = {
+  standard: 'no two-factor',
+  totp: 'authenticator app',
+  email: 'email code',
+  locked: 'locked',
+} as const;
+---
+
+<section aria-labelledby="demo-h" class="mt-8 rounded-term border border-line bg-surface p-4">
+  <h2 id="demo-h" class="text-sm text-bright">
+    <span class="text-dim">#</span> demo accounts
+  </h2>
+  <p class="mt-1 text-xs text-dim">
+    Shared logins anyone can use. Password for all of them: <code class="text-purple">{DEMO_PASSWORD}</code>
+  </p>
+  <ul class="mt-3 flex flex-col gap-3" aria-label="Demo accounts">
+    {DEMO_ACCOUNTS.map((a) => (
+      <li class="rounded-term border border-line bg-raised p-3 text-xs">
+        <p class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <code class="break-all text-bright">{a.email}</code>
+          <span class="text-dim">{kindLabel[a.kind]}</span>
+        </p>
+        {a.kind === 'totp' && (
+          <p class="mt-1 text-muted">
+            Secret: <code class="break-all text-purple">{DEMO_TOTP_SECRET}</code>
+          </p>
+        )}
+        {a.kind === 'email' && (
+          <p class="mt-1 text-muted">
+            Codes arrive in <a href={`/inbox/${encodeURIComponent(a.email)}`}>its test inbox</a>.
+          </p>
+        )}
+        {a.kind === 'locked' && <p class="mt-1 text-muted">Always refused, to test the error message.</p>}
+      </li>
+    ))}
+  </ul>
+  <p class="mt-3 text-xs text-dim">
+    Demo accounts are shared: their password and two-factor settings can't be changed, and their app data
+    resets daily. For tests that must not collide with anyone, <a href="/signup">sign up</a> your own account.
+  </p>
+</section>

@@ -47,6 +47,7 @@ export default defineConfig({
           PORT: String(port),
           ARENA_INSECURE_COOKIES: '1',
           SIGNUP_RATE_LIMIT: '100000',
+          CRON_SECRET: 'local-test-cron-secret',
         },
         reuseExistingServer: !isCI,
         timeout: 180_000,
