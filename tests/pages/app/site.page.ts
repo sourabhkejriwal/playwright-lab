@@ -202,7 +202,29 @@ export class SitePage {
   }
 
   /**
-   * Scans the page with axe.
+   * Waits for the CSS transitions running in every frame. Switching theme fades `transition-colors` text from the old
+   * theme's color for 150ms while the background changes at once, and axe reads whatever color is showing.
+   *
+   * @returns Resolves when every transition has finished or been cancelled.
+   */
+  private async transitionsSettled(): Promise<void> {
+    await Promise.all(
+      this.page.frames().map((frame) =>
+        frame.evaluate(async () => {
+          const running = (): Animation[] =>
+            document.getAnimations().filter((animation) => animation instanceof CSSTransition);
+          // Finishing transitions can start others (WebKit chains inherited colors), so wait until none are left.
+          for (let batch = running(); batch.length > 0; batch = running()) {
+            // A transition that is cancelled, by a newer one or by leaving the page, has nothing left to show.
+            await Promise.all(batch.map((animation) => animation.finished.catch(() => undefined)));
+          }
+        }),
+      ),
+    );
+  }
+
+  /**
+   * Scans the page with axe, once its colors have stopped changing.
    *
    * @param options - The axe tags to run and, optionally, the only part of the page to scan.
    * @returns The violations axe found.
@@ -211,6 +233,7 @@ export class SitePage {
     tags = DEFAULT_A11Y_TAGS,
     include,
   }: { tags?: readonly string[]; include?: string } = {}): Promise<A11yViolations> {
+    await this.transitionsSettled();
     await this.removeFirefoxAriaElementProperties();
     const builder = new AxeBuilder({ page: this.page }).withTags([...tags]);
     if (include) builder.include(include);
