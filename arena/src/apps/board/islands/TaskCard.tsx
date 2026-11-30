@@ -51,7 +51,7 @@ export function TaskCard(props: Props) {
           <button
             type="button"
             className="rounded text-xs font-semibold text-app-muted hover:text-app-accent hover:underline"
-            aria-label={`Open ${task.key}`}
+            aria-label={`${task.key} details`}
             onClick={() => props.onOpen(task)}
           >
             {task.key}
@@ -231,7 +231,7 @@ function CardMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? `${id}-menu` : undefined}
-        aria-label={`Actions for ${task.key}`}
+        aria-label={`${task.key} actions`}
         className="grid size-7 place-items-center rounded-md text-app-muted hover:bg-app-raised hover:text-app-text"
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => {
@@ -252,7 +252,7 @@ function CardMenu({
           ref={menuRef}
           id={`${id}-menu`}
           role="menu"
-          aria-label={`Actions for ${task.key}`}
+          aria-label={`${task.key} actions`}
           onKeyDown={onMenuKeyDown}
           className="absolute top-full right-0 z-30 mt-1 w-48 rounded-lg border border-app-line bg-app-surface py-1 text-sm"
         >

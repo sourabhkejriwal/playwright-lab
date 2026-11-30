@@ -6,7 +6,7 @@ test.describe('board-comment-count', () => {
     const card = page.getByRole('article', { name: 'Redesign pricing page hero' });
     await expect(card).toContainText('1 comment');
 
-    await card.getByRole('button', { name: 'Open WEB-5' }).click();
+    await card.getByRole('button', { name: 'WEB-5 details' }).click();
     const drawer = page.getByRole('dialog', { name: 'Redesign pricing page hero' });
     await expect(drawer.getByRole('heading', { name: 'Comments (1)' })).toBeVisible();
     await expect(page).toHaveURL(/task=WEB-5/);

@@ -6,7 +6,7 @@ test.describe('board-delete-undo', () => {
     const todo = page.getByRole('region', { name: 'To do' });
     const toast = page.getByRole('status', { name: 'Notifications' });
 
-    await page.getByRole('button', { name: 'Actions for WEB-3' }).click();
+    await page.getByRole('button', { name: 'WEB-3 actions' }).click();
     await page.getByRole('menuitem', { name: 'Delete' }).click();
     await expect(todo.getByRole('article', { name: 'Add dark mode toggle to settings' })).toHaveCount(0);
     await expect(toast).toContainText('Deleted WEB-3.');
@@ -16,7 +16,7 @@ test.describe('board-delete-undo', () => {
     await expect(todo.getByRole('article', { name: 'Add dark mode toggle to settings' })).toBeVisible();
 
     // This time let the toast run out: it disappears after 5 seconds, which is within the timeout we give.
-    await page.getByRole('button', { name: 'Actions for WEB-4' }).click();
+    await page.getByRole('button', { name: 'WEB-4 actions' }).click();
     await page.getByRole('menuitem', { name: 'Delete' }).click();
     await expect(toast).toContainText('Deleted WEB-4.');
     await expect(toast.getByRole('button', { name: 'Undo' })).toBeHidden({ timeout: 8_000 });

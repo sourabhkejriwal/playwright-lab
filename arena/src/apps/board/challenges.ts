@@ -104,9 +104,7 @@ export const challenges: Challenge[] = [
       'After Enter, the card is named "Write onboarding checklist".',
       'After Escape, the name is unchanged, and it is still "Write onboarding checklist" after the reload.',
     ],
-    hints: [
-      'The menu on each card ("Actions for WEB-1") also has a Rename item, if you prefer the keyboard.',
-    ],
+    hints: ['The menu on each card ("WEB-1 actions") also has a Rename item, if you prefer the keyboard.'],
     solution: 'tests/challenges/board/inline-rename.spec.ts',
   },
   {
@@ -119,7 +117,7 @@ export const challenges: Challenge[] = [
     summary: 'Use the card menu to delete, click Undo in the toast, and let a second toast expire.',
     start,
     steps: [
-      'Open "Actions for WEB-3" and choose Delete.',
+      'Open "WEB-3 actions" and choose Delete.',
       'In the notification, click Undo.',
       "Delete WEB-4 the same way, and this time wait for the notification's Undo button to go away (about 5 seconds).",
       'Reload the page.',
@@ -172,7 +170,7 @@ export const challenges: Challenge[] = [
     steps: [
       'Open the board and look at the Activity section: it shows "Loading activity…" first.',
       'Wait until the list of recent activity appears.',
-      'Use "Actions for WEB-2" → Move to Done, and wait for the feed to load again.',
+      'Use "WEB-2 actions" → Move to Done, and wait for the feed to load again.',
     ],
     acceptance: [
       'The spinner text "Loading activity…" is shown, then the first entry reads "Kenji Mori commented on WEB-6" and the spinner is gone.',

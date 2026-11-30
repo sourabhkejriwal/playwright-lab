@@ -13,7 +13,7 @@ test.describe('board-activity-feed', () => {
 
     // A change reloads the feed. Waiting for that response is another way to sync with the page.
     const feed = page.waitForResponse('**/api/board/activity');
-    await page.getByRole('button', { name: 'Actions for WEB-2' }).click();
+    await page.getByRole('button', { name: 'WEB-2 actions' }).click();
     await page.getByRole('menuitem', { name: 'Move to Done' }).click();
     await feed;
     await expect(items.first()).toContainText('moved WEB-2 to Done');
