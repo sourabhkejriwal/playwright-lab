@@ -66,10 +66,10 @@ in your final report. You may add **new** files under `src/lib/<your-app>/`.
 | Feature   | Owns                                                                                                   | Migrations |
 | --------- | ------------------------------------------------------------------------------------------------------ | ---------- |
 | core      | everything not listed below                                                                             | 0001–0099  |
-| auth      | `src/lib/auth/**`, `src/pages/api/auth/**`, `src/pages/{login,signup,forgot-password,reset-password,inbox,verify-email}*`, `src/pages/account/**`, `src/pages/api/{account,inbox,tokens}/**`, `src/islands/{LoginForm,SignupForm}.tsx`, `src/apps/account/**`, `src/lib/email/**` | 0100–0199  |
+| auth      | `src/lib/auth/**`, `src/lib/email/**`, `src/pages/api/auth/**`, `src/pages/{login,signup,forgot-password,reset-password,verify-email}.astro`, `src/pages/inbox/**`, `src/pages/account/**`, `src/pages/api/{account,inbox,tokens}/**`, `src/islands/{LoginForm,SignupForm}.tsx`, `src/islands/account/**`, `src/apps/account/**`, `tests/challenges/account/**`, `tests/platform/auth-*.spec.ts` | 0100–0199  |
 | bank      | `src/apps/bank/**`, `src/pages/apps/bank/**`, `src/pages/api/bank/**`, `tests/challenges/bank/**`       | 0200–0299  |
 | shop      | `src/apps/shop/**`, `src/pages/apps/shop/**`, `src/pages/api/shop/**`, `tests/challenges/shop/**`       | 0300–0399  |
-| board     | `src/apps/board/**`, `src/pages/apps/board/**`, `src/pages/api/board/**`, `src/pages/docs/**`, `tests/challenges/board/**`, `tests/challenges/api/**` | 0400–0499  |
+| board     | `src/apps/board/**`, `src/apps/api/**`, `src/pages/apps/board/**`, `src/pages/api/board/**`, `src/pages/docs/**`, `tests/challenges/board/**`, `tests/challenges/api/**` | 0400–0499  |
 | widgets   | `src/apps/widgets/**`, `src/pages/apps/widgets/**`, `src/pages/api/widgets/**`, `public/widgets/**`, `tests/challenges/widgets/**` | 0500–0599  |
 
 ## Adding a practice app
@@ -79,6 +79,8 @@ in your final report. You may add **new** files under `src/lib/<your-app>/`.
 3. Pages under `src/pages/apps/<id>/` use `AppLayout` with `app="<id>"` and the app's `nav`. Interactive parts are
    React islands in `src/apps/<id>/islands/*.tsx`, hydrated with `client:load` (they're the point of the page).
 4. APIs under `src/pages/api/<id>/`. Server logic shared by pages and APIs goes in `src/apps/<id>/server.ts`.
+   Document every endpoint in `src/apps/<id>/api-docs.ts` (`apiDocs: ApiDocGroup`, see `src/lib/registry.ts`);
+   the /docs/api page lists them all.
 5. Schema in `src/db/migrations/<range>_<id>.sql`; give the app a colour in `src/styles/tokens.css` only via the
    lead (an accent already exists for bank, shop, board, widgets).
 6. Every app has `POST /api/<id>/reset` → 200, which wipes the caller's data for that app and re-seeds the

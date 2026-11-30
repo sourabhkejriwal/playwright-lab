@@ -77,3 +77,39 @@ export async function getSolutionSource(challenge: Challenge): Promise<string | 
   const load = solutions[`/${challenge.solution}`];
   return load ? load() : null;
 }
+
+/**
+ * API reference, also discovered by convention: `src/apps/<id>/api-docs.ts` exports `apiDocs: ApiDocGroup`.
+ * The /docs/api page renders every group.
+ */
+export interface ApiEndpointDoc {
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  /** e.g. /api/board/tasks/{id} */
+  path: string;
+  summary: string;
+  /** Query or path parameters: name → description. */
+  params?: Record<string, string>;
+  /** Example JSON request body. */
+  body?: unknown;
+  /** Example JSON response body (success). */
+  response?: unknown;
+  /** Status codes this endpoint can return, with what each means here. */
+  statuses?: Record<number, string>;
+  /** Defaults to true: needs a session cookie or `Authorization: Bearer <token>`. */
+  auth?: boolean;
+}
+
+export interface ApiDocGroup {
+  /** App id this group belongs to (or 'auth' for account endpoints). */
+  id: string;
+  title: string;
+  description: string;
+  order: number;
+  endpoints: ApiEndpointDoc[];
+}
+
+const apiDocModules = import.meta.glob<{ apiDocs: ApiDocGroup }>('../apps/*/api-docs.ts', { eager: true });
+
+export const apiDocs: ApiDocGroup[] = Object.values(apiDocModules)
+  .map((m) => m.apiDocs)
+  .sort((a, b) => a.order - b.order);
