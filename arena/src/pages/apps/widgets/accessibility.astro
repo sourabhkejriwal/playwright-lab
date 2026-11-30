@@ -29,7 +29,7 @@ import WidgetPage from '~/apps/widgets/WidgetPage.astro';
         </label>
         <input id="broken-q" type="search" name="q" class="app-input" />
         <!-- The bug: an icon-only button with no text, aria-label or title. -->
-        <button type="submit" class="app-btn shrink-0" data-testid="broken-search-button">
+        <button type="submit" class="app-btn shrink-0" data-testid="broken-search-button" disabled>
           <svg
             aria-hidden="true"
             viewBox="0 0 20 20"
@@ -54,7 +54,7 @@ import WidgetPage from '~/apps/widgets/WidgetPage.astro';
           Search articles
         </label>
         <input id="fixed-q" type="search" name="q" class="app-input" />
-        <button type="submit" class="app-btn shrink-0" aria-label="Search">
+        <button type="submit" class="app-btn shrink-0" aria-label="Search" disabled>
           <svg
             aria-hidden="true"
             viewBox="0 0 20 20"
@@ -84,5 +84,7 @@ import WidgetPage from '~/apps/widgets/WidgetPage.astro';
       const q = String(new FormData(form).get('q') ?? '').trim();
       status.textContent = q ? `No articles match "${q}" yet.` : 'Type something to search for.';
     });
+    // The button ships disabled so it can't do a native submit before this script runs.
+    form.querySelector('button')!.disabled = false;
   }
 </script>

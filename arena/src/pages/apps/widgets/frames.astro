@@ -38,7 +38,7 @@ import { Panel, Status } from '~/apps/widgets/islands/ui';
         Headline
         <input name="headline" class="app-input" value="Your weekly summary" />
       </label>
-      <button type="submit" class="app-btn">
+      <button type="submit" class="app-btn" disabled>
         Update preview
       </button>
     </form>
@@ -73,4 +73,6 @@ import { Panel, Status } from '~/apps/widgets/islands/ui';
     doc.getElementById('revision')!.textContent = `Revision ${revisions}`;
     status.textContent = `Preview updated (revision ${revisions}).`;
   });
+  // The button ships disabled so it can't do a native submit before this script runs.
+  form.querySelector('button')!.disabled = false;
 </script>

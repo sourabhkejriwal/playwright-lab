@@ -17,7 +17,7 @@ import FrameShell from '~/apps/widgets/FrameShell.astro';
       </select>
     </label>
     <div>
-      <button type="submit" class="app-btn">
+      <button type="submit" class="app-btn" disabled>
         Subscribe
       </button>
     </div>
@@ -36,4 +36,6 @@ import FrameShell from '~/apps/widgets/FrameShell.astro';
       ? `Subscribed ${email} to the ${String(data.get('frequency')).toLowerCase()}.`
       : 'Enter a valid work email.';
   });
+  // The button ships disabled so it can't do a native submit before this script runs.
+  form.querySelector('button')!.disabled = false;
 </script>

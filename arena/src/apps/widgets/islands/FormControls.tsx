@@ -73,7 +73,7 @@ function DatePicker({ value, onChange }: { value: string; onChange: (v: string) 
     today !== null && view.year === today.getFullYear() && view.month === today.getMonth();
 
   return (
-    <div className="relative flex flex-col gap-1">
+    <div className="relative flex flex-col gap-1" onKeyDown={(e) => e.key === 'Escape' && open && close()}>
       <label htmlFor={inputId} className="text-sm">
         Delivery date
       </label>
@@ -94,7 +94,6 @@ function DatePicker({ value, onChange }: { value: string; onChange: (v: string) 
           role="dialog"
           aria-label="Choose delivery date"
           className="app-card absolute top-full left-0 z-20 mt-1 w-[19rem] max-w-full p-3"
-          onKeyDown={(e) => e.key === 'Escape' && close()}
         >
           <div className="mb-2 flex items-center justify-between gap-2">
             <button
