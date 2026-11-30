@@ -22,10 +22,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new ApiError(
-      res.status,
-      data.error ?? { code: 'http_error', message: `Request failed (${res.status}).` },
-    );
+    throw new ApiError(res.status, data.error ?? { code: 'http_error', message: `Request failed (${res.status}).` });
   }
   return data as T;
 }

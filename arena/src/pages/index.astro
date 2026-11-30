@@ -11,37 +11,20 @@ const totalXp = challenges.reduce((n, c) => n + c.xp, 0);
   <section class="grid items-center gap-8 lg:grid-cols-2">
     <div class="flex flex-col gap-5">
       <p class="text-sm text-dim">$ npx playwright test --project=you</p>
-      <h1 class="text-3xl font-semibold text-bright sm:text-4xl">
-        Practice Playwright on apps that fight back.
-      </h1>
+      <h1 class="text-3xl font-semibold text-bright sm:text-4xl">Practice Playwright on apps that fight back.</h1>
       <p class="font-prose text-lg text-muted">
-        Realistic practice apps with real REST APIs, real accounts and opt-in two-factor auth (authenticator
-        app or email codes). Write the test on your machine, run it against this site, and check it against
-        the reference solution.
+        Realistic practice apps with real REST APIs, real accounts and opt-in two-factor auth (authenticator app or
+        email codes). Write the test on your machine, run it against this site, and check it against the reference
+        solution.
       </p>
       <div class="flex flex-wrap gap-3">
-        <a href="/challenges" class="term-btn no-underline">
-          browse challenges
-        </a>
-        {!user && (
-          <a href="/signup" class="term-btn term-btn-quiet no-underline">
-            create a free account
-          </a>
-        )}
+        <a href="/challenges" class="term-btn no-underline">browse challenges</a>
+        {!user && <a href="/signup" class="term-btn term-btn-quiet no-underline">create a free account</a>}
       </div>
       <dl class="flex flex-wrap gap-6 text-sm">
-        <div>
-          <dt class="text-dim">challenges</dt>
-          <dd class="text-xl text-bright">{challenges.length}</dd>
-        </div>
-        <div>
-          <dt class="text-dim">practice apps</dt>
-          <dd class="text-xl text-bright">{apps.length}</dd>
-        </div>
-        <div>
-          <dt class="text-dim">xp on offer</dt>
-          <dd class="text-xl text-bright">{totalXp}</dd>
-        </div>
+        <div><dt class="text-dim">challenges</dt><dd class="text-xl text-bright">{challenges.length}</dd></div>
+        <div><dt class="text-dim">practice apps</dt><dd class="text-xl text-bright">{apps.length}</dd></div>
+        <div><dt class="text-dim">xp on offer</dt><dd class="text-xl text-bright">{totalXp}</dd></div>
       </dl>
     </div>
     <TerminalWindow title="tests/bank/transfer.spec.ts">
@@ -58,49 +41,40 @@ const totalXp = challenges.reduce((n, c) => n + c.xp, 0);
   </section>
 
   <section class="mt-14" aria-labelledby="how">
-    <h2 id="how" class="mb-4 text-lg text-bright">
-      <span class="text-dim">##</span> how it works
-    </h2>
+    <h2 id="how" class="mb-4 text-lg text-bright"><span class="text-dim">##</span> how it works</h2>
     <ol class="grid gap-4 md:grid-cols-3">
       <li class="rounded-term border border-line bg-surface p-4">
         <p class="text-pass">01 · pick</p>
-        <p class="mt-2 font-prose text-sm text-muted">
-          Choose a challenge. Each one lists the steps and what your test must assert.
-        </p>
+        <p class="mt-2 font-prose text-sm text-muted">Choose a challenge. Each one lists the steps and what your test must assert.</p>
       </li>
       <li class="rounded-term border border-line bg-surface p-4">
         <p class="text-pass">02 · write</p>
         <p class="mt-2 font-prose text-sm text-muted">
-          Write the test locally and point it at this site with <code class="text-purple">baseURL</code>. Each
-          test can sign up its own account through the API.
+          Write the test locally and point it at this site with <code class="text-purple">baseURL</code>. Each test can sign up its own account through the API.
         </p>
       </li>
       <li class="rounded-term border border-line bg-surface p-4">
         <p class="text-pass">03 · compare</p>
-        <p class="mt-2 font-prose text-sm text-muted">
-          Mark it solved, then compare your test with the reference solution.
-        </p>
+        <p class="mt-2 font-prose text-sm text-muted">Mark it solved, then compare your test with the reference solution.</p>
       </li>
     </ol>
   </section>
 
   <section class="mt-14" aria-labelledby="apps-h">
-    <h2 id="apps-h" class="mb-4 text-lg text-bright">
-      <span class="text-dim">##</span> practice apps
-    </h2>
+    <h2 id="apps-h" class="mb-4 text-lg text-bright"><span class="text-dim">##</span> practice apps</h2>
     <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {apps.map((app) => (
-        <li class="rounded-term border border-line bg-surface p-4">
-          <h3 class="text-bright">{app.name}</h3>
-          <p class="mt-1 text-xs text-dim">{app.tagline}</p>
-          <p class="mt-2 font-prose text-sm text-muted">{app.description}</p>
-          <p class="mt-3 text-xs">
-            <a href={`/challenges?app=${app.id}`}>
-              {challenges.filter((c) => c.app === app.id).length} challenges →
-            </a>
-          </p>
-        </li>
-      ))}
+      {
+        apps.map((app) => (
+          <li class="rounded-term border border-line bg-surface p-4">
+            <h3 class="text-bright">{app.name}</h3>
+            <p class="mt-1 text-xs text-dim">{app.tagline}</p>
+            <p class="mt-2 font-prose text-sm text-muted">{app.description}</p>
+            <p class="mt-3 text-xs">
+              <a href={`/challenges?app=${app.id}`}>{challenges.filter((c) => c.app === app.id).length} challenges →</a>
+            </p>
+          </li>
+        ))
+      }
     </ul>
   </section>
 </ArenaLayout>

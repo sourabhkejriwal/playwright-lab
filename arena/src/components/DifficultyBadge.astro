@@ -4,11 +4,9 @@ interface Props {
   level: Difficulty;
 }
 const { level } = Astro.props;
-const color = {
-  easy: 'text-pass border-pass/50',
-  medium: 'text-pending border-pending/50',
-  hard: 'text-fail border-fail/50',
-}[level];
+const color = { easy: 'text-pass border-pass/50', medium: 'text-pending border-pending/50', hard: 'text-fail border-fail/50' }[
+  level
+];
 ---
 
 <span class:list={['rounded-term border px-1.5 py-0.5 text-xs', color]}>{level}</span>

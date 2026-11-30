@@ -12,13 +12,7 @@ const files = import.meta.glob<string>('../../db/migrations/*.sql', {
 });
 
 export const migrations = Object.entries(files)
-  .map(([path, sql]) => ({
-    name: path
-      .split('/')
-      .pop()!
-      .replace(/\.sql$/, ''),
-    sql,
-  }))
+  .map(([path, sql]) => ({ name: path.split('/').pop()!.replace(/\.sql$/, ''), sql }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
 export async function runMigrations(db: Db, shared: boolean): Promise<void> {

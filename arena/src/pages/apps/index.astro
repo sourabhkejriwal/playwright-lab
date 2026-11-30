@@ -7,31 +7,29 @@ import { apps, challenges } from '~/lib/registry';
   <p class="text-sm text-dim">$ ls apps/</p>
   <h1 class="mb-2 text-2xl text-bright">Practice apps</h1>
   <p class="mb-6 max-w-2xl font-prose text-muted">
-    Each app keeps its own data per account, so tests never trip over each other. Every app has a reset
-    endpoint so a test can start from a known state.
+    Each app keeps its own data per account, so tests never trip over each other. Every app has a reset endpoint so
+    a test can start from a known state.
   </p>
   <ul class="grid gap-4 md:grid-cols-2">
-    {apps.map((app) => (
-      <li class="flex flex-col gap-3 rounded-term border border-line bg-surface p-5">
-        <div>
-          <h2 class="text-lg text-bright">{app.name}</h2>
-          <p class="text-xs text-dim">{app.tagline}</p>
-        </div>
-        <p class="font-prose text-sm text-muted">{app.description}</p>
-        <ul class="flex flex-wrap gap-1.5" aria-label={`${app.name} topics`}>
-          {app.topics.map((t) => (
-            <li class="rounded-term bg-raised px-1.5 py-0.5 text-xs text-purple">{t}</li>
-          ))}
-        </ul>
-        <div class="mt-auto flex flex-wrap gap-3">
-          <a href={app.path} class="term-btn no-underline">
-            Open {app.name}
-          </a>
-          <a href={`/challenges?app=${app.id}`} class="term-btn term-btn-quiet no-underline">
-            {challenges.filter((c) => c.app === app.id).length} challenges
-          </a>
-        </div>
-      </li>
-    ))}
+    {
+      apps.map((app) => (
+        <li class="flex flex-col gap-3 rounded-term border border-line bg-surface p-5">
+          <div>
+            <h2 class="text-lg text-bright">{app.name}</h2>
+            <p class="text-xs text-dim">{app.tagline}</p>
+          </div>
+          <p class="font-prose text-sm text-muted">{app.description}</p>
+          <ul class="flex flex-wrap gap-1.5" aria-label={`${app.name} topics`}>
+            {app.topics.map((t) => <li class="rounded-term bg-raised px-1.5 py-0.5 text-xs text-purple">{t}</li>)}
+          </ul>
+          <div class="mt-auto flex flex-wrap gap-3">
+            <a href={app.path} class="term-btn no-underline">Open {app.name}</a>
+            <a href={`/challenges?app=${app.id}`} class="term-btn term-btn-quiet no-underline">
+              {challenges.filter((c) => c.app === app.id).length} challenges
+            </a>
+          </div>
+        </li>
+      ))
+    }
   </ul>
 </ArenaLayout>
