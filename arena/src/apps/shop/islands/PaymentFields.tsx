@@ -2,6 +2,7 @@
  * Hosted card fields, rendered inside an iframe on the checkout page. The card number never leaves this
  * frame: when the parent asks, the frame validates the fields and answers with a payment token.
  */
+import { withHydration } from './hydration';
 import { useEffect, useRef, useState } from 'react';
 import {
   CHECKOUT_SOURCE,
@@ -52,7 +53,7 @@ function validate(f: Fields): Record<string, string> {
 
 const post = (msg: FrameMessage) => window.parent.postMessage(msg, window.location.origin);
 
-export default function PaymentFields() {
+function PaymentFields() {
   const [fields, setFields] = useState<Fields>({ number: '', expiry: '', cvc: '', name: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [verifying, setVerifying] = useState(false);
@@ -169,3 +170,5 @@ export default function PaymentFields() {
     </form>
   );
 }
+
+export default withHydration(PaymentFields);

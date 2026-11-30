@@ -1,10 +1,11 @@
+import { withHydration } from './hydration';
 import { useState } from 'react';
 import type { ProductSummary } from '../types';
 import { SHOP_PATH } from '../format';
 import { ProductCard } from './ProductCard';
 
 /** Saved products. Un-saving one (the heart) takes it off the list. */
-export default function WishlistView({ initial }: { initial: ProductSummary[] }) {
+function WishlistView({ initial }: { initial: ProductSummary[] }) {
   const [items, setItems] = useState(initial);
   if (!items.length) {
     return (
@@ -30,3 +31,5 @@ export default function WishlistView({ initial }: { initial: ProductSummary[] })
     </ul>
   );
 }
+
+export default withHydration(WishlistView);

@@ -1,0 +1,302 @@
+import type { ApiDocGroup } from '~/lib/registry';
+
+const product = {
+  id: 'ridgeline-shell-jacket',
+  name: 'Ridgeline Shell Jacket',
+  category: 'jackets',
+  priceCents: 18900,
+  rating: 4.7,
+  reviewCount: 212,
+  stock: 40,
+  inStock: true,
+  sizes: ['XS', 'S', 'M', 'L', 'XL'],
+  colors: [{ name: 'Forest', hex: '#2f5d3a' }],
+  art: 'jacket',
+  wishlisted: false,
+};
+
+const cart = {
+  items: [
+    {
+      id: 'ci_x7Kq…',
+      productId: 'ridgeline-shell-jacket',
+      name: 'Ridgeline Shell Jacket',
+      size: 'M',
+      color: 'Slate',
+      unitPriceCents: 18900,
+      quantity: 1,
+      lineTotalCents: 18900,
+      stock: 40,
+    },
+  ],
+  count: 1,
+  coupon: { code: 'SAVE10', description: '10% off your order' },
+  totals: { subtotalCents: 18900, discountCents: 1890, shippingCents: 0, taxCents: 1361, totalCents: 18371 },
+};
+
+const order = {
+  id: 'ord_Pt9w…',
+  number: 'NP-482913',
+  status: 'processing',
+  itemCount: 1,
+  createdAt: '2026-11-30T10:00:00.000Z',
+  items: [
+    {
+      productId: 'aurora-2-tent',
+      name: 'Aurora 2 Tent',
+      size: null,
+      color: 'Moss',
+      unitPriceCents: 34900,
+      quantity: 1,
+    },
+  ],
+  subtotalCents: 34900,
+  discountCents: 0,
+  shippingCents: 0,
+  taxCents: 2792,
+  totalCents: 37692,
+  coupon: null,
+  delivery: 'standard',
+  address: {
+    fullName: 'Test User',
+    line1: '42 Alder Way',
+    city: 'Portland',
+    state: 'OR',
+    postalCode: '97205',
+    country: 'US',
+  },
+  payment: { brand: 'Visa', last4: '4242' },
+};
+
+const cartResponse = 'The whole cart: { items, count, coupon, totals }';
+
+export const apiDocs: ApiDocGroup = {
+  id: 'shop',
+  title: 'Shop (Northpeak Outfitters)',
+  description:
+    'Catalogue, cart, coupons, wishlist, reviews and orders. Money is integer cents. The catalogue is public; everything else is per account. Stock is per account too: an order reserves stock for the account that placed it only, and POST /api/shop/reset releases it. Totals: tax is 8% of (subtotal − discount); Standard delivery costs $7.95 and is free over $100 or with FREESHIP.',
+  order: 20,
+  endpoints: [
+    {
+      method: 'GET',
+      path: '/api/shop/products',
+      summary: 'Search and filter the catalogue. Pages after the first are delayed by 0.6 s on purpose.',
+      auth: false,
+      params: {
+        q: 'Search text; every word must match the name, category, tags or description',
+        category: 'jackets, footwear, packs, camping or accessories. Repeat it or comma-separate for several',
+        minPrice: 'Lowest price in cents',
+        maxPrice: 'Highest price in cents',
+        inStock: 'true: only products the caller can still buy',
+        sort: 'relevance (default), price_asc, price_desc or rating',
+        page: 'Page number, from 1',
+        pageSize: 'Items per page, 1–48 (default 12)',
+      },
+      response: { items: [product], page: 1, pageSize: 12, total: 30 },
+      statuses: { 200: 'A page of products', 422: 'An invalid parameter (see `fields`)' },
+    },
+    {
+      method: 'GET',
+      path: '/api/shop/products/{id}',
+      summary: 'One product with its description, details and reviews (the caller’s own first).',
+      auth: false,
+      params: { id: 'Product id, e.g. ridgeline-shell-jacket' },
+      response: { ...product, description: 'A three-layer waterproof shell…', details: ['…'], reviews: [] },
+      statuses: { 200: 'The product', 404: 'No such product' },
+    },
+    {
+      method: 'GET',
+      path: '/api/shop/suggestions',
+      summary: 'Search suggestions: up to 6 products whose name matches, best match first.',
+      auth: false,
+      params: { q: 'At least 2 characters; shorter queries return no suggestions' },
+      response: {
+        suggestions: [{ id: 'trekker-mid-boot', name: 'Trekker Mid Boot', category: 'footwear' }],
+      },
+      statuses: { 200: 'Suggestions (possibly none)', 422: 'q longer than 100 characters' },
+    },
+    {
+      method: 'POST',
+      path: '/api/shop/products/{id}/reviews',
+      summary: 'Review a product. One review per product per account.',
+      body: { rating: 4, body: 'Pitched it in the rain in five minutes flat.' },
+      response: {
+        id: 'rev_…',
+        author: 'Test User',
+        rating: 4,
+        body: '…',
+        createdAt: '2026-11-30T10:00:00.000Z',
+        mine: true,
+      },
+      statuses: {
+        201: 'Posted',
+        404: 'No such product',
+        409: '`already_reviewed`',
+        422: 'rating not 1–5, or body under 10 characters',
+      },
+    },
+    {
+      method: 'GET',
+      path: '/api/shop/cart',
+      summary: 'The caller’s cart with totals for Standard delivery.',
+      response: cart,
+      statuses: { 200: 'The cart' },
+    },
+    {
+      method: 'POST',
+      path: '/api/shop/cart',
+      summary:
+        'Add a product. `size` is required when the product has sizes; `color` defaults to the first colour. The same variant again adds to its quantity.',
+      body: { productId: 'ridgeline-shell-jacket', size: 'M', color: 'Slate', quantity: 1 },
+      response: { itemId: 'ci_x7Kq…', cart },
+      statuses: {
+        201: 'Added',
+        404: 'No such product',
+        409: '`out_of_stock`, `insufficient_stock` or `quantity_limit` (10 per line)',
+        422: 'Missing or unknown size or colour, or a bad quantity',
+      },
+    },
+    {
+      method: 'DELETE',
+      path: '/api/shop/cart',
+      summary: 'Empty the cart and remove its coupon.',
+      response: { items: [], count: 0, coupon: null, totals: { totalCents: 0 } },
+      statuses: { 200: cartResponse },
+    },
+    {
+      method: 'PATCH',
+      path: '/api/shop/cart/{itemId}',
+      summary: 'Change a line’s quantity (1–10).',
+      body: { quantity: 2 },
+      response: cart,
+      statuses: { 200: cartResponse, 404: 'No such line', 409: '`insufficient_stock`', 422: 'Bad quantity' },
+    },
+    {
+      method: 'DELETE',
+      path: '/api/shop/cart/{itemId}',
+      summary: 'Remove a line. It can be restored for a minute (the UI offers 5 seconds).',
+      response: cart,
+      statuses: { 200: cartResponse, 404: 'No such line' },
+    },
+    {
+      method: 'POST',
+      path: '/api/shop/cart/{itemId}/restore',
+      summary: 'Undo a removal. If the same variant was added again meanwhile, the quantities merge.',
+      response: cart,
+      statuses: { 200: cartResponse, 404: 'The line was not removed in the last minute' },
+    },
+    {
+      method: 'POST',
+      path: '/api/shop/cart/coupon',
+      summary:
+        'Apply a coupon to the cart (replacing any other). Codes: SAVE10, FREESHIP; EXPIRED20 has expired.',
+      body: { code: 'SAVE10' },
+      response: cart,
+      statuses: {
+        200: cartResponse,
+        422: '`coupon_invalid` ("Invalid code") or `coupon_expired` ("This code has expired")',
+      },
+    },
+    {
+      method: 'DELETE',
+      path: '/api/shop/cart/coupon',
+      summary: 'Remove the cart’s coupon.',
+      response: cart,
+      statuses: { 200: cartResponse },
+    },
+    {
+      method: 'POST',
+      path: '/api/shop/coupons/validate',
+      summary: 'Check a code without applying it.',
+      body: { code: 'FREESHIP' },
+      response: { valid: true, coupon: { code: 'FREESHIP', description: 'Free standard shipping' } },
+      statuses: { 200: 'Valid', 422: '`coupon_invalid` or `coupon_expired`' },
+    },
+    {
+      method: 'GET',
+      path: '/api/shop/wishlist',
+      summary: 'Saved products, most recent first.',
+      response: { items: [product], page: 1, pageSize: 1, total: 1 },
+      statuses: { 200: 'The wishlist' },
+    },
+    {
+      method: 'POST',
+      path: '/api/shop/wishlist',
+      summary: 'Save a product. Saving it twice is fine.',
+      body: { productId: 'aurora-2-tent' },
+      response: { productId: 'aurora-2-tent', wishlisted: true },
+      statuses: { 201: 'Saved', 404: 'No such product' },
+    },
+    {
+      method: 'DELETE',
+      path: '/api/shop/wishlist/{productId}',
+      summary: 'Remove a product from the wishlist.',
+      response: { productId: 'aurora-2-tent', wishlisted: false },
+      statuses: { 200: 'Removed', 404: 'It was not on the wishlist' },
+    },
+    {
+      method: 'GET',
+      path: '/api/shop/orders',
+      summary:
+        'Order history, newest first. Every account starts with two orders: NP-472951 (shipped) and NP-318204 (delivered).',
+      params: { page: 'From 1', pageSize: '1–50 (default 10)' },
+      response: {
+        items: [
+          {
+            id: 'ord_Pt9w…',
+            number: 'NP-472951',
+            status: 'shipped',
+            itemCount: 1,
+            totalCents: 16092,
+            createdAt: '2026-11-27T10:00:00.000Z',
+          },
+        ],
+        page: 1,
+        pageSize: 10,
+        total: 2,
+      },
+      statuses: { 200: 'A page of orders' },
+    },
+    {
+      method: 'POST',
+      path: '/api/shop/orders',
+      summary:
+        'Order everything in the cart, atomically: checks stock, records the order, reserves stock for this account and empties the cart. Payment tokens: tok_visa (approved), tok_declined (declined). The checkout’s payment iframe produces these from the test cards.',
+      body: {
+        shipping: {
+          fullName: 'Test User',
+          line1: '42 Alder Way',
+          line2: 'optional',
+          city: 'Portland',
+          state: 'OR (required for US)',
+          postalCode: '97205 (US ZIP) or SW1A 1AA (UK postcode)',
+          country: 'US or GB',
+        },
+        delivery: 'standard | express | next_day',
+        paymentToken: 'tok_visa',
+      },
+      response: order,
+      statuses: {
+        201: 'The new order',
+        402: '`card_declined` ("Your card was declined"); nothing changes',
+        409: '`cart_empty`, `out_of_stock` or `insufficient_stock`',
+        422: 'Invalid address (fields like `shipping.postalCode`), delivery or payment token',
+      },
+    },
+    {
+      method: 'GET',
+      path: '/api/shop/orders/{id}',
+      summary: 'One order, by id (ord_…) or by number (NP-123456).',
+      response: order,
+      statuses: { 200: 'The order', 404: 'No such order for this account' },
+    },
+    {
+      method: 'POST',
+      path: '/api/shop/reset',
+      summary:
+        'Wipe this account’s cart, coupon, wishlist, reviews, orders and stock reservations, then re-seed the two starting orders.',
+      response: { ok: true },
+      statuses: { 200: 'Reset' },
+    },
+  ],
+};

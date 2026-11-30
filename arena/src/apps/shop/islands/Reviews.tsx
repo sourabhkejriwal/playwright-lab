@@ -1,11 +1,12 @@
 /** Reviews list and a review form with a star rating (a radio group of "1 star" … "5 stars"). */
+import { withHydration } from './hydration';
 import { useState, type SubmitEvent } from 'react';
 import { api, ApiError } from '~/islands/api';
 import type { Review } from '../types';
 import { formatDate } from '../format';
 import { Stars } from './Stars';
 
-export default function Reviews({ productId, initial }: { productId: string; initial: Review[] }) {
+function Reviews({ productId, initial }: { productId: string; initial: Review[] }) {
   const [reviews, setReviews] = useState(initial);
   const [rating, setRating] = useState(0);
   const [body, setBody] = useState('');
@@ -145,3 +146,5 @@ export default function Reviews({ productId, initial }: { productId: string; ini
     </section>
   );
 }
+
+export default withHydration(Reviews);

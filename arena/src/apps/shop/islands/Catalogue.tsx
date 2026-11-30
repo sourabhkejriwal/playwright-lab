@@ -3,6 +3,7 @@
  * an empty state and an error state with "Try again". Products always load in the browser, from
  * GET /api/shop/products, so a test can mock that call with page.route().
  */
+import { withHydration } from './hydration';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '~/islands/api';
 import { CATEGORIES, SORTS, type CategoryId, type Page, type ProductSummary, type SortId } from '../types';
@@ -15,7 +16,7 @@ const PRICE_DEBOUNCE_MS = 400;
 
 type Status = 'loading' | 'ready' | 'error';
 
-export default function Catalogue({ initial }: { initial: Filters }) {
+function Catalogue({ initial }: { initial: Filters }) {
   const [draft, setDraft] = useState(initial.q);
   const [filters, setFilters] = useState<Filters>(initial);
   // The price boxes update `filters` only after typing pauses.
@@ -295,3 +296,5 @@ export default function Catalogue({ initial }: { initial: Filters }) {
     </div>
   );
 }
+
+export default withHydration(Catalogue);

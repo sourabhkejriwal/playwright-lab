@@ -2,6 +2,7 @@
  * The buy box on a product page: size as a radio group, colour as toggle buttons (aria-pressed), a quantity
  * stepper, and "Add to cart", which stays disabled until a size is chosen. Adding updates the header badge.
  */
+import { withHydration } from './hydration';
 import { useState } from 'react';
 import { api, ApiError } from '~/islands/api';
 import type { Cart, ProductDetail } from '../types';
@@ -13,7 +14,7 @@ import { Stars } from './Stars';
 import { WishlistToggle } from './WishlistToggle';
 import { notifyCartCount } from './cart-events';
 
-export default function ProductView({ product: p }: { product: ProductDetail }) {
+function ProductView({ product: p }: { product: ProductDetail }) {
   const [size, setSize] = useState<string | null>(null);
   const [color, setColor] = useState(p.colors[0]?.name ?? null);
   const [quantity, setQuantity] = useState(1);
@@ -183,3 +184,5 @@ export default function ProductView({ product: p }: { product: ProductDetail }) 
     </div>
   );
 }
+
+export default withHydration(ProductView);

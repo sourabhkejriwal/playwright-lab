@@ -2,6 +2,7 @@
  * The cart: change quantities, remove a line (with an "Undo" toast that lasts 5 seconds), apply a coupon,
  * and see the totals the server works out.
  */
+import { withHydration } from './hydration';
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { api, ApiError } from '~/islands/api';
 import type { Cart, CartItem } from '../types';
@@ -18,7 +19,7 @@ interface Removed {
   item: CartItem;
 }
 
-export default function CartView({ initial }: { initial: Cart }) {
+function CartView({ initial }: { initial: Cart }) {
   const [cart, setCart] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [lineError, setLineError] = useState<{ id: string; message: string } | null>(null);
@@ -249,3 +250,5 @@ export default function CartView({ initial }: { initial: Cart }) {
     </div>
   );
 }
+
+export default withHydration(CartView);

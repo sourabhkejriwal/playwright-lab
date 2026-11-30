@@ -3,6 +3,7 @@
  * (hosted fields) that hands back a payment token over postMessage; the order is then placed with
  * POST /api/shop/orders.
  */
+import { withHydration } from './hydration';
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react';
 import { api, ApiError } from '~/islands/api';
 import type { Cart, Order } from '../types';
@@ -62,7 +63,7 @@ function Field({
   );
 }
 
-export default function Checkout({ cart }: { cart: Cart }) {
+function Checkout({ cart }: { cart: Cart }) {
   const [step, setStep] = useState(0);
   const [address, setAddress] = useState<Address>({
     fullName: '',
@@ -452,3 +453,5 @@ export default function Checkout({ cart }: { cart: Cart }) {
     </div>
   );
 }
+
+export default withHydration(Checkout);
