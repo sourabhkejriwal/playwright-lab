@@ -73,7 +73,7 @@ const source = await getSolutionSource(challenge);
       <div class="rounded-term border border-line bg-surface p-4">
         {
           user ? (
-            <SolvedToggle client:load slug={challenge.slug} initiallySolved={solved} xp={challenge.xp} />
+            <SolvedToggle client:only="react" slug={challenge.slug} initiallySolved={solved} xp={challenge.xp} />
           ) : (
             <p class="text-sm text-muted">
               <a href={`/login?next=/challenges/${challenge.slug}`}>Log in</a> to track your progress.

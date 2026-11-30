@@ -26,7 +26,9 @@ const Body = z.object({
  */
 export const POST: APIRoute = async (context) => {
   // Generous per-IP limit: a test suite signs up a fresh account per test, all from one machine.
-  const limit = await rateLimit(`signup:${clientIp(context)}`, 300, 3600);
+  // Every reference test signs up its own account; the local test server raises this via SIGNUP_RATE_LIMIT.
+  const max = Number(process.env.SIGNUP_RATE_LIMIT) || 300;
+  const limit = await rateLimit(`signup:${clientIp(context)}`, max, 3600);
   if (!limit.ok) {
     return apiError(429, 'rate_limited', 'Too many signups from this address. Try again later.', undefined, {
       'retry-after': String(limit.retryAfter),

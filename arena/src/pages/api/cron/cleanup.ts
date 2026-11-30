@@ -25,9 +25,18 @@ export const GET: APIRoute = async ({ request }) => {
   const limits = await db.query(
     `DELETE FROM rate_limits WHERE window_start < now() - interval '1 day' RETURNING key`,
   );
+  // Mail (including the public test inbox) and expired auth codes and links.
+  const emails = await db.query(
+    'DELETE FROM emails WHERE created_at < now() - make_interval(days => $1) RETURNING id',
+    [TEST_ACCOUNT_DAYS],
+  );
+  await db.query('DELETE FROM auth_pending_logins WHERE expires_at < now()');
+  await db.query(`DELETE FROM auth_email_codes WHERE expires_at < now() - interval '1 day'`);
+  await db.query(`DELETE FROM auth_link_tokens WHERE expires_at < now() - interval '1 day'`);
   return json({
     deletedUsers: users.length,
     deletedSessions: sessions.length,
     deletedRateLimits: limits.length,
+    deletedEmails: emails.length,
   });
 };

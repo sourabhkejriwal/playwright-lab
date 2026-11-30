@@ -37,7 +37,7 @@ const sectionClass = 'mb-8 rounded-term border border-line bg-surface p-5';
       <p class="mb-3 text-sm text-pending">
         Your email address isn't verified yet. We sent a link to {user.email}. Verifying is optional.
       </p>
-      <ResendVerification client:load />
+      <ResendVerification client:only="react" />
     </aside>
   )}
 
@@ -64,28 +64,28 @@ const sectionClass = 'mb-8 rounded-term border border-line bg-surface p-5';
     <h2 id="security-h" class="mb-3 text-bright">
       Security
     </h2>
-    <TwoFactorSettings client:load initial={security} email={user.email} />
+    <TwoFactorSettings client:only="react" initial={security} email={user.email} />
   </section>
 
   <section aria-labelledby="password-h" class={sectionClass}>
     <h2 id="password-h" class="mb-3 text-bright">
       Password
     </h2>
-    <ChangePasswordForm client:load passwordRules={PASSWORD_RULES} />
+    <ChangePasswordForm client:only="react" passwordRules={PASSWORD_RULES} />
   </section>
 
   <section aria-labelledby="tokens-h" class={sectionClass}>
     <h2 id="tokens-h" class="mb-3 text-bright">
       API tokens
     </h2>
-    <ApiTokens client:load initial={tokens} />
+    <ApiTokens client:only="react" initial={tokens} />
   </section>
 
   <section aria-labelledby="sessions-h" class={sectionClass}>
     <h2 id="sessions-h" class="mb-3 text-bright">
       Sessions
     </h2>
-    <Sessions client:load initial={sessions} />
+    <Sessions client:only="react" initial={sessions} />
   </section>
 
   <form method="post" action="/api/auth/logout">

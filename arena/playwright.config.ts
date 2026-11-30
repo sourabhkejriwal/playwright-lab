@@ -20,7 +20,9 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   workers: isCI ? 2 : '50%',
-  reporter: isCI ? [['github'], ['list'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
+  reporter: isCI
+    ? [['github'], ['list'], ['html', { open: 'never' }]]
+    : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL,
     trace: 'on-first-retry',
@@ -40,7 +42,12 @@ export default defineConfig({
           ? 'node dist/server/entry.mjs'
           : 'pnpm build && node dist/server/entry.mjs',
         url: `${baseURL}/api/health`,
-        env: { HOST: '127.0.0.1', PORT: String(port), ARENA_INSECURE_COOKIES: '1' },
+        env: {
+          HOST: '127.0.0.1',
+          PORT: String(port),
+          ARENA_INSECURE_COOKIES: '1',
+          SIGNUP_RATE_LIMIT: '100000',
+        },
         reuseExistingServer: !isCI,
         timeout: 180_000,
       },

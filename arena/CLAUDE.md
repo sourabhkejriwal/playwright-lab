@@ -77,7 +77,9 @@ in your final report. You may add **new** files under `src/lib/<your-app>/`.
 1. `src/apps/<id>/meta.ts` exports `app: AppMeta` (id, name, tagline, description, path `/apps/<id>`, order, topics).
 2. `src/apps/<id>/challenges.ts` exports `challenges: Challenge[]` (see `src/lib/registry.ts`).
 3. Pages under `src/pages/apps/<id>/` use `AppLayout` with `app="<id>"` and the app's `nav`. Interactive parts are
-   React islands in `src/apps/<id>/islands/*.tsx`, hydrated with `client:load` (they're the point of the page).
+   React islands in `src/apps/<id>/islands/*.tsx`, hydrated with `client:only="react"` (or `client:load` with
+   controls disabled until mounted). A server-rendered form is clickable before React hydrates, and a click then
+   does a native form submit or nothing at all: a race no learner's test should hit.
 4. APIs under `src/pages/api/<id>/`. Server logic shared by pages and APIs goes in `src/apps/<id>/server.ts`.
    Document every endpoint in `src/apps/<id>/api-docs.ts` (`apiDocs: ApiDocGroup`, see `src/lib/registry.ts`);
    the /docs/api page lists them all.
