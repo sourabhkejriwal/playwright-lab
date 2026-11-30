@@ -104,8 +104,10 @@ function createProject(testInfo: TestInfo, label: string): string {
 /** Runs a workflow's playwright command with the real CLI, as GitHub would. */
 function runCommand(command: string, cwd: string): string {
   const args = command.replace(/^(npx|pnpm exec) playwright /, '').split(' ');
+  // Keep the nested run hermetic. Under GitHub Actions on a pull request, Playwright would otherwise put the PR's
+  // whole git diff in every report's metadata, which broke the merged JSON report on large PRs.
   const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !/^(PW_|PLAYWRIGHT_|TEST_|CI$)/.test(key)),
+    Object.entries(process.env).filter(([key]) => !/^(PW_|PLAYWRIGHT_|TEST_|GITHUB_|CI$)/.test(key)),
   );
   const packageJson = createRequire(import.meta.url).resolve('@playwright/test/package.json');
   const run = spawnSync(process.execPath, [join(dirname(packageJson), 'cli.js'), ...args], {
