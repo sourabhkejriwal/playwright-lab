@@ -99,6 +99,33 @@ export class PlaygroundPage extends SitePage {
   }
 
   /**
+   * Opens the playground and types into the editor at the moment it replaces the fallback textarea: right after
+   * React reveals it, before that render's effects have run. This holds open the gap a fast visitor or test can hit.
+   *
+   * @param code - The locator expression to enter.
+   * @returns Resolves when the editor is ready.
+   */
+  async typeAsEditorAppears(code: string): Promise<void> {
+    await this.page.addInitScript((text) => {
+      const observer = new MutationObserver((records) => {
+        for (const { target } of records) {
+          const content = (target as HTMLElement).hidden
+            ? null
+            : (target as Element).querySelector('.cm-content');
+          if (!(content instanceof HTMLElement)) continue;
+          observer.disconnect();
+          content.focus();
+          document.getSelection()?.selectAllChildren(content);
+          document.execCommand('insertText', false, text);
+          return;
+        }
+      });
+      observer.observe(document, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    }, code);
+    await this.goto();
+  }
+
+  /**
    * Measures elements in the sample page's document, so the iframe's scroll position doesn't matter.
    *
    * @param elements - The elements to measure.

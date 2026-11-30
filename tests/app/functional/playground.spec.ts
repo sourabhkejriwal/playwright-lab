@@ -81,6 +81,21 @@ test.describe('locator playground', () => {
   });
 
   test(
+    'text typed as the editor appears is kept',
+    { tag: '@regression' },
+    async ({ playground, isMobile }) => {
+      test.skip(
+        isMobile,
+        'on Android CodeMirror takes text through EditContext, which a script cannot type into',
+      );
+      // The render that swaps the textarea for CodeMirror runs its effects after paint, holding the text from before.
+      await playground.typeAsEditorAppears("page.locator('#email')");
+      await expect(playground.editorContent).toHaveText("page.locator('#email')");
+      await expect(playground.result).toHaveText('✓ 1 match');
+    },
+  );
+
+  test(
     'a new locator replaces the old one when the browser reports the selection late',
     { tag: '@regression' },
     async ({ playground }) => {
