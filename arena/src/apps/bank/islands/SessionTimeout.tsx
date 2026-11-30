@@ -16,6 +16,7 @@ interface Props {
  */
 export default function SessionTimeout({ idleSeconds, countdownSeconds, returnTo }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const stay = useRef<HTMLButtonElement>(null);
   const [phase, setPhase] = useState<'idle' | 'warning' | 'signing-out'>('idle');
   const [left, setLeft] = useState(countdownSeconds);
   const [round, setRound] = useState(0);
@@ -48,6 +49,8 @@ export default function SessionTimeout({ idleSeconds, countdownSeconds, returnTo
   useEffect(() => {
     if (phase !== 'warning') return;
     if (!dialog.current?.open) dialog.current?.showModal();
+    // Start on the safe choice rather than the first button ("Log out").
+    stay.current?.focus();
     const tick = window.setInterval(() => setLeft((n) => Math.max(0, n - 1)), 1000);
     return () => window.clearInterval(tick);
   }, [phase]);
@@ -95,7 +98,13 @@ export default function SessionTimeout({ idleSeconds, countdownSeconds, returnTo
           >
             Log out
           </button>
-          <button type="button" className="app-btn" onClick={staySignedIn} disabled={phase === 'signing-out'}>
+          <button
+            ref={stay}
+            type="button"
+            className="app-btn"
+            onClick={staySignedIn}
+            disabled={phase === 'signing-out'}
+          >
             {phase === 'signing-out' ? 'Signing out…' : 'Stay signed in'}
           </button>
         </div>

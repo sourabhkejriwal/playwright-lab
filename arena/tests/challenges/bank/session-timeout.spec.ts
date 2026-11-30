@@ -9,8 +9,10 @@ test.describe('bank-session-timeout', () => {
     // No sleep: the assertion retries until the dialog shows up (or the expect timeout passes).
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('timer')).toHaveText(/^\d+ seconds?$/);
+    const stay = dialog.getByRole('button', { name: 'Stay signed in' });
+    await expect(stay).toBeFocused();
 
-    await dialog.getByRole('button', { name: 'Stay signed in' }).click();
+    await stay.click();
     await expect(dialog).toBeHidden();
     await expect(page.getByRole('status')).toHaveText('You are still signed in.');
     await expect(page).toHaveURL(/\/apps\/bank\?idle=3$/);
