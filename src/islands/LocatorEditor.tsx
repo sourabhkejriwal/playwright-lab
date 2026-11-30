@@ -41,9 +41,11 @@ export default function LocatorEditor({ value, label, error, onChange }: Props) 
     };
   }, [label]);
 
+  // Not on `upgraded`: the editor is created with the latest value, and the render that reveals it runs its effects
+  // after paint, so its `value` can already be older than text typed into the visible editor.
   useEffect(() => {
     editorRef.current?.setValue(value);
-  }, [value, upgraded]);
+  }, [value]);
 
   useEffect(() => {
     editorRef.current?.setError(error);
