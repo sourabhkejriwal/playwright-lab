@@ -1,0 +1,27 @@
+---
+import ArenaLayout from '../layouts/ArenaLayout.astro';
+import { verifyEmailToken } from '~/lib/auth/verify-email';
+
+// Opening the link verifies the address; it works once.
+const token = Astro.url.searchParams.get('token') ?? '';
+const email = token ? await verifyEmailToken(token) : null;
+if (!email) Astro.response.status = 400;
+const user = Astro.locals.user;
+---
+
+<ArenaLayout title="Verify email" narrow>
+  <h1 class="mb-1 text-2xl text-bright">Verify your email</h1>
+  <p class="mb-6 text-sm text-dim">$ arena verify</p>
+  {email ? (
+    <p role="status" class="text-pass">
+      Thanks! {email} is verified.
+    </p>
+  ) : (
+    <p role="alert" class="rounded-term border border-fail/50 px-3 py-2 text-sm text-fail">
+      This verification link is invalid, expired or already used.
+    </p>
+  )}
+  <p class="mt-6 text-sm text-muted">
+    {user ? <a href="/account">Go to your account</a> : <a href="/login?next=%2Faccount">Log in</a>}
+  </p>
+</ArenaLayout>

@@ -1,0 +1,59 @@
+---
+import ArenaLayout from '../../layouts/ArenaLayout.astro';
+import { isTestInboxAddress, normalizeAddress } from '~/lib/email/inbox';
+
+const raw = Astro.url.searchParams.get('address');
+let error: string | null = null;
+if (raw !== null) {
+  const address = normalizeAddress(raw);
+  if (isTestInboxAddress(address)) return Astro.redirect(`/inbox/${encodeURIComponent(address)}`, 303);
+  error = 'Only addresses ending in @inbox.test have a public inbox.';
+  Astro.response.status = 400;
+}
+---
+
+<ArenaLayout title="Test inbox" narrow>
+  <p class="text-sm text-dim">$ mail</p>
+  <h1 class="mb-3 text-2xl text-bright">Test inbox</h1>
+  <p class="mb-4 font-prose text-sm text-muted">
+    Mail sent to any address ending in <code class="text-purple">@inbox.test</code> never leaves this site. It
+    lands here instead, so your tests can read verification links and one-time codes.
+  </p>
+  <p class="mb-6 font-prose text-sm text-pending">
+    Anyone can open any test inbox. Use made-up addresses for practice accounts only, never for anything you
+    care about.
+  </p>
+  <form method="get" action="/inbox" class="flex flex-col gap-4" aria-label="Open an inbox">
+    {error && (
+      <p role="alert" class="rounded-term border border-fail/50 px-3 py-2 text-sm text-fail">
+        {error}
+      </p>
+    )}
+    <div class="flex flex-col gap-1.5">
+      <label for="inbox-address" class="text-sm text-text">
+        Email address
+      </label>
+      <input
+        id="inbox-address"
+        name="address"
+        type="email"
+        class="term-input"
+        placeholder="me@inbox.test"
+        value={raw ?? ''}
+        required
+        aria-describedby="inbox-address-hint"
+        aria-invalid={error ? 'true' : undefined}
+      />
+      <p id="inbox-address-hint" class="text-xs text-dim">
+        Must end in @inbox.test.
+      </p>
+    </div>
+    <button type="submit" class="term-btn">
+      Open inbox
+    </button>
+  </form>
+  <p class="mt-8 text-xs text-dim">
+    From a test: <code class="text-purple">GET /api/inbox/&lbrace;address&rbrace;/latest</code> returns the
+    newest message as JSON. See the <a href="/docs/api">API reference</a>.
+  </p>
+</ArenaLayout>
