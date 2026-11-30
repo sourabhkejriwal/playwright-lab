@@ -27,8 +27,10 @@ export const POST: APIRoute = async (context) => {
   const email = normalizeEmail(parsed.data.email);
 
   // Shared demo accounts are limited per visitor, so one person can't lock everyone out.
-  const key = isDemoEmail(email) ? `login:${email}:${clientIp(context)}` : `login:${email}`;
-  const limit = await rateLimit(key, 10, 900);
+  // Their passwords are public anyway, and a practice suite logs in to them many times.
+  const demoLogin = isDemoEmail(email);
+  const key = demoLogin ? `login:${email}:${clientIp(context)}` : `login:${email}`;
+  const limit = await rateLimit(key, demoLogin ? 100 : 10, 900);
   if (!limit.ok) {
     return apiError(
       429,

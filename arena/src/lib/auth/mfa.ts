@@ -15,7 +15,9 @@ export const PENDING_LOGIN_MAX_ATTEMPTS = 5;
 
 export type MfaMethod = 'totp' | 'email' | 'recovery';
 
-const secure = (): boolean => process.env.NODE_ENV === 'production' && !process.env.ARENA_INSECURE_COOKIES;
+// Secure cookies on Vercel, which is always HTTPS. A local `pnpm start` serves plain http://localhost, where
+// Playwright's API client won't send Secure cookies.
+const secure = (): boolean => !!process.env.VERCEL && !process.env.ARENA_INSECURE_COOKIES;
 
 /** The two-factor methods a user has turned on (recovery codes are a fallback, not a method of their own). */
 export function enabledMethods(

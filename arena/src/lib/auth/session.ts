@@ -6,7 +6,9 @@ import { toUser, type User, type UserRow } from './users';
 export const SESSION_COOKIE = 'arena_session';
 const SESSION_DAYS = 14;
 
-const secure = (): boolean => process.env.NODE_ENV === 'production' && !process.env.ARENA_INSECURE_COOKIES;
+// Secure cookies on Vercel, which is always HTTPS. A local `pnpm start` serves plain http://localhost, where
+// Playwright's API client won't send Secure cookies.
+const secure = (): boolean => !!process.env.VERCEL && !process.env.ARENA_INSECURE_COOKIES;
 
 /** Creates a session row and sets the httpOnly cookie that carries its token. */
 export async function startSession(
