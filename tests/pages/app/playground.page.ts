@@ -148,22 +148,19 @@ export class PlaygroundPage extends SitePage {
   }
 
   /**
-   * Selects the editor's text while keeping the browser's selectionchange event from CodeMirror until
-   * `release` runs. This holds open the moment between a visitor selecting text and the editor hearing about it.
+   * Keeps the browser's selectionchange events from CodeMirror until `release` runs, as a busy browser can
+   * deliver them late.
    *
    * @returns A function that delivers the held event.
    */
-  async selectBeforeEditorNotices(): Promise<{ release: () => Promise<void> }> {
-    await this.editorContent.evaluate((content) => {
+  async holdSelectionChanges(): Promise<{ release: () => Promise<void> }> {
+    await this.page.evaluate(() => {
       const hold = (event: Event): void => event.stopImmediatePropagation();
       document.addEventListener('selectionchange', hold, { capture: true });
       (window as Window & { releaseSelection?: () => void }).releaseSelection = () => {
         document.removeEventListener('selectionchange', hold, { capture: true });
-        // The held event arrives late, as it would in a busy browser.
         document.dispatchEvent(new Event('selectionchange'));
       };
-      (content as HTMLElement).focus();
-      document.getSelection()?.selectAllChildren(content);
     });
     return {
       release: () =>
@@ -172,20 +169,36 @@ export class PlaygroundPage extends SitePage {
   }
 
   /**
-   * Replaces the editor's text.
+   * Selects the editor's text while keeping the browser's selectionchange event from CodeMirror until
+   * `release` runs. This holds open the moment between a visitor selecting text and the editor hearing about it.
    *
-   * Not fill(): it types straight after selecting. On Android, CodeMirror takes text through EditContext,
-   * whose selection only updates once CodeMirror has handled selectionchange, so the new text lands next
-   * to the old. Two frames give it time to read the new selection.
+   * @returns A function that delivers the held event.
+   */
+  async selectBeforeEditorNotices(): Promise<{ release: () => Promise<void> }> {
+    const held = await this.holdSelectionChanges();
+    await this.editorContent.evaluate((content) => {
+      (content as HTMLElement).focus();
+      document.getSelection()?.selectAllChildren(content);
+    });
+    return held;
+  }
+
+  /**
+   * Replaces the editor's text, selecting it with the keyboard as a visitor would.
+   *
+   * Not fill() or selectText(): both select with a DOM range that CodeMirror only learns about from a later
+   * selectionchange event. Focusing the editor schedules an update that writes CodeMirror's own selection back
+   * to the page, so on a busy machine that update can land first and collapse the range to a caret at the
+   * start, and the new text lands in front of the old. On Android the same unread range leaves EditContext
+   * typing beside the old text. Select-all runs CodeMirror's own command, so its state holds the selection
+   * from the start and every later update keeps it.
    *
    * @param code - The locator expression to enter.
    * @returns Resolves when the text has been inserted.
    */
   async enterLocator(code: string): Promise<void> {
-    await this.editor.selectText();
-    await this.page.evaluate(
-      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-    );
+    await this.editor.focus();
+    await this.page.keyboard.press('ControlOrMeta+A');
     await this.page.keyboard.insertText(code);
   }
 }
