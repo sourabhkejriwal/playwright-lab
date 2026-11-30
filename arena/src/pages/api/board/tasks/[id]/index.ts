@@ -4,6 +4,7 @@ import { boardUser, taskResponse } from '~/apps/board/http';
 import {
   deleteTask,
   etagOf,
+  ifMatchOk,
   getTask,
   PatchTaskBody,
   PutTaskBody,
@@ -31,7 +32,9 @@ export const GET: APIRoute = async ({ locals, params, request }) => {
   if (user instanceof Response) return user;
   const task = await getTask(user.id, params.id ?? '');
   if (!task) return notFound('Task');
-  if (request.headers.get('if-none-match') === etagOf(task)) {
+  // If-None-Match uses weak comparison (RFC 9110), so `W/"v1"` from a compressing proxy still matches.
+  const inm = request.headers.get('if-none-match');
+  if (inm && ifMatchOk(inm, task)) {
     return new Response(null, { status: 304, headers: { etag: etagOf(task) } });
   }
   return taskResponse(task);
