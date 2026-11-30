@@ -10,15 +10,15 @@ reference PDF.
 
 ## Commands (run inside `arena/`)
 
-| Command                                                 | What it does                                                        |
-| ------------------------------------------------------- | ------------------------------------------------------------------- |
-| `pnpm build`                                            | Production build (Node adapter locally, Vercel adapter on Vercel)   |
-| `pnpm start`                                            | Serve the build: `node dist/server/entry.mjs` (HOST, PORT env)      |
-| `pnpm check`                                            | `astro check`: must report 0 errors, 0 warnings, 0 hints            |
-| `pnpm test`                                             | Build, start a server on PORT (default 4400), run every spec        |
-| `SKIP_BUILD=1 pnpm test`                                | Same, reusing the existing `dist/`                                  |
-| `BASE_URL=https://… pnpm test:challenges`               | Run the reference solutions against a deployed copy                 |
-| `pnpm format`                                           | Prettier                                                            |
+| Command                                   | What it does                                                      |
+| ----------------------------------------- | ----------------------------------------------------------------- |
+| `pnpm build`                              | Production build (Node adapter locally, Vercel adapter on Vercel) |
+| `pnpm start`                              | Serve the build: `node dist/server/entry.mjs` (HOST, PORT env)    |
+| `pnpm check`                              | `astro check`: must report 0 errors, 0 warnings, 0 hints          |
+| `pnpm test`                               | Build, start a server on PORT (default 4400), run every spec      |
+| `SKIP_BUILD=1 pnpm test`                  | Same, reusing the existing `dist/`                                |
+| `BASE_URL=https://… pnpm test:challenges` | Run the reference solutions against a deployed copy               |
+| `pnpm format`                             | Prettier                                                          |
 
 - In a cloud container whose Chromium differs from Playwright 1.65's, add `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
 - Several people working at once? Give each their own `PORT` (e.g. `PORT=4402 pnpm test`).
@@ -63,14 +63,14 @@ new files, `src/middleware.ts`, `src/layouts/**`, `src/components/**`, `src/styl
 `astro.config.mjs`, `package.json`) are the lead's: if you need a change there, don't make it — describe it
 in your final report. You may add **new** files under `src/lib/<your-app>/`.
 
-| Feature   | Owns                                                                                                   | Migrations |
-| --------- | ------------------------------------------------------------------------------------------------------ | ---------- |
-| core      | everything not listed below                                                                             | 0001–0099  |
-| auth      | `src/lib/auth/**`, `src/lib/email/**`, `src/pages/api/auth/**`, `src/pages/{login,signup,forgot-password,reset-password,verify-email}.astro`, `src/pages/inbox/**`, `src/pages/account/**`, `src/pages/api/{account,inbox,tokens}/**`, `src/islands/{LoginForm,SignupForm}.tsx`, `src/islands/account/**`, `src/apps/account/**`, `tests/challenges/account/**`, `tests/platform/auth-*.spec.ts` | 0100–0199  |
-| bank      | `src/apps/bank/**`, `src/pages/apps/bank/**`, `src/pages/api/bank/**`, `tests/challenges/bank/**`       | 0200–0299  |
-| shop      | `src/apps/shop/**`, `src/pages/apps/shop/**`, `src/pages/api/shop/**`, `tests/challenges/shop/**`       | 0300–0399  |
-| board     | `src/apps/board/**`, `src/apps/api/**`, `src/pages/apps/board/**`, `src/pages/api/board/**`, `src/pages/docs/**`, `tests/challenges/board/**`, `tests/challenges/api/**` | 0400–0499  |
-| widgets   | `src/apps/widgets/**`, `src/pages/apps/widgets/**`, `src/pages/api/widgets/**`, `public/widgets/**`, `tests/challenges/widgets/**` | 0500–0599  |
+| Feature | Owns                                                                                                                                                                                                                                                                                                                                                                                             | Migrations |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| core    | everything not listed below                                                                                                                                                                                                                                                                                                                                                                      | 0001–0099  |
+| auth    | `src/lib/auth/**`, `src/lib/email/**`, `src/pages/api/auth/**`, `src/pages/{login,signup,forgot-password,reset-password,verify-email}.astro`, `src/pages/inbox/**`, `src/pages/account/**`, `src/pages/api/{account,inbox,tokens}/**`, `src/islands/{LoginForm,SignupForm}.tsx`, `src/islands/account/**`, `src/apps/account/**`, `tests/challenges/account/**`, `tests/platform/auth-*.spec.ts` | 0100–0199  |
+| bank    | `src/apps/bank/**`, `src/pages/apps/bank/**`, `src/pages/api/bank/**`, `tests/challenges/bank/**`                                                                                                                                                                                                                                                                                                | 0200–0299  |
+| shop    | `src/apps/shop/**`, `src/pages/apps/shop/**`, `src/pages/api/shop/**`, `tests/challenges/shop/**`                                                                                                                                                                                                                                                                                                | 0300–0399  |
+| board   | `src/apps/board/**`, `src/apps/api/**`, `src/pages/apps/board/**`, `src/pages/api/board/**`, `src/pages/docs/**`, `tests/challenges/board/**`, `tests/challenges/api/**`                                                                                                                                                                                                                         | 0400–0499  |
+| widgets | `src/apps/widgets/**`, `src/pages/apps/widgets/**`, `src/pages/api/widgets/**`, `public/widgets/**`, `tests/challenges/widgets/**`                                                                                                                                                                                                                                                               | 0500–0599  |
 
 ## Adding a practice app
 
@@ -108,7 +108,7 @@ in your final report. You may add **new** files under `src/lib/<your-app>/`.
 - Types: `text`, `integer`, `boolean`, `timestamptz`, `jsonb`. Avoid `bigint` and `numeric` (drivers return strings).
 - Migrations run on both Postgres 17 (Neon) and PGlite; stick to standard Postgres. No extensions.
 - Tables are prefixed with the app id (`bank_accounts`, `shop_orders`) and every row has `user_id text NOT NULL
-  REFERENCES users(id) ON DELETE CASCADE` unless it is shared catalogue data.
+REFERENCES users(id) ON DELETE CASCADE` unless it is shared catalogue data.
 - Never edit a migration once committed; add a new file in your range.
 
 ## UI conventions

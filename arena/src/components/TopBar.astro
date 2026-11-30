@@ -17,51 +17,52 @@ const current = Astro.url.pathname;
     aria-label="Main"
   >
     <a href="/" class="font-semibold text-bright no-underline hover:text-pass">
-      <span class="text-pass">$</span> arena<span class="text-pass motion-safe:animate-pulse" aria-hidden="true"
-        >_</span
-      >
+      <span class="text-pass">$</span> arena
+      <span class="text-pass motion-safe:animate-pulse" aria-hidden="true">
+        _
+      </span>
     </a>
     <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
       <ul class="flex flex-wrap gap-x-5 gap-y-1">
-        {
-          links.map(({ href, label }) => {
-            const active = current === href || current.startsWith(`${href}/`);
-            return (
-              <li>
-                <a
-                  href={href}
-                  aria-current={active ? 'page' : undefined}
-                  class:list={['no-underline', active ? 'text-pass' : 'text-muted hover:text-bright']}
-                >
-                  {active ? `./${label}` : label}
-                </a>
-              </li>
-            );
-          })
-        }
-        <li><a href={NOTES_URL} class="text-muted no-underline hover:text-bright">notes ↗</a></li>
-      </ul>
-      {
-        user ? (
-          <a
-            href="/account"
-            class="text-muted no-underline hover:text-bright"
-            aria-current={current.startsWith('/account') ? 'page' : undefined}
-          >
-            <span class="text-dim">~/</span>
-            {user.name}
+        {links.map(({ href, label }) => {
+          const active = current === href || current.startsWith(`${href}/`);
+          return (
+            <li>
+              <a
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                class:list={['no-underline', active ? 'text-pass' : 'text-muted hover:text-bright']}
+              >
+                {active ? `./${label}` : label}
+              </a>
+            </li>
+          );
+        })}
+        <li>
+          <a href={NOTES_URL} class="text-muted no-underline hover:text-bright">
+            notes ↗
           </a>
-        ) : (
-          <span class="flex gap-3">
-            <a href="/login" class="text-muted no-underline hover:text-bright">
-              log in
-            </a>
-            <a href="/signup" class="text-pass no-underline hover:text-bright">
-              sign up
-            </a>
-          </span>
-        )
-      }
+        </li>
+      </ul>
+      {user ? (
+        <a
+          href="/account"
+          class="text-muted no-underline hover:text-bright"
+          aria-current={current.startsWith('/account') ? 'page' : undefined}
+        >
+          <span class="text-dim">~/</span>
+          {user.name}
+        </a>
+      ) : (
+        <span class="flex gap-3">
+          <a href="/login" class="text-muted no-underline hover:text-bright">
+            log in
+          </a>
+          <a href="/signup" class="text-pass no-underline hover:text-bright">
+            sign up
+          </a>
+        </span>
+      )}
     </div>
   </nav>
 </header>

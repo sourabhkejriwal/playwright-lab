@@ -4,10 +4,11 @@ import { isEphemeralDb } from '~/lib/db';
 const show = isEphemeralDb() && import.meta.env.PROD && !process.env.ARENA_HIDE_DB_BANNER;
 ---
 
-{
-  show && (
-    <aside aria-label="Storage notice" class="border-b border-line bg-raised px-4 py-2 text-center text-xs text-pending">
-      demo storage: no database is connected, so accounts and data reset when the server restarts.
-    </aside>
-  )
-}
+{show && (
+  <aside
+    aria-label="Storage notice"
+    class="border-b border-line bg-raised px-4 py-2 text-center text-xs text-pending"
+  >
+    demo storage: no database is connected, so accounts and data reset when the server restarts.
+  </aside>
+)}
