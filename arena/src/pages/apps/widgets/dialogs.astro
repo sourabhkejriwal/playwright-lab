@@ -1,0 +1,12 @@
+---
+import WidgetPage from '~/apps/widgets/WidgetPage.astro';
+import DialogsLab from '~/apps/widgets/islands/DialogsLab';
+---
+
+<WidgetPage topic="dialogs">
+  <Fragment slot="intro">
+    Playwright dismisses native dialogs automatically unless you handle them, so a test that never listens for
+    <code>dialog</code> sees the "cancel" path. Register the handler before the click that opens the dialog.
+  </Fragment>
+  <DialogsLab client:load />
+</WidgetPage>

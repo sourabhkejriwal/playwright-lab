@@ -1,0 +1,27 @@
+---
+import AppLayout from '~/layouts/AppLayout.astro';
+import { topics, widgetsNav } from '~/apps/widgets/topics';
+---
+
+<AppLayout app="widgets" title="All widgets" nav={widgetsNav}>
+  <h1 class="mb-2 text-2xl font-bold">Widget Lab</h1>
+  <p class="mb-6 max-w-3xl text-app-muted">
+    Each page isolates one browser behaviour that tests tend to trip over, inside a small realistic scenario.
+    Nothing is random: delays are fixed and the flaky endpoint fails exactly twice per key.
+  </p>
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Widget topics">
+    {topics.map((t) => (
+      <li class="app-card flex flex-col gap-2 p-4">
+        <h2 class="text-lg font-semibold">
+          <a href={`/apps/widgets/${t.slug}`}>{t.title}</a>
+        </h2>
+        <p class="text-sm text-app-muted">{t.blurb}</p>
+        <ul class="mt-auto flex flex-wrap gap-1.5" aria-label={`${t.title}: Playwright APIs`}>
+          {t.apis.map((a) => (
+            <li class="rounded bg-app-raised px-1.5 py-0.5 font-mono text-xs">{a}</li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ul>
+</AppLayout>

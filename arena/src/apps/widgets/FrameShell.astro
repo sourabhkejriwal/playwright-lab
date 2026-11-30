@@ -1,0 +1,23 @@
+---
+/** A bare document for pages that are shown inside an iframe: the app's styles, none of its chrome. */
+import '~/styles/global.css';
+
+interface Props {
+  title: string;
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{Astro.props.title}</title>
+  </head>
+  <body class="app-root p-3" data-app="widgets">
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

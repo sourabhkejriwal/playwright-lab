@@ -1,0 +1,36 @@
+import { useState } from 'react';
+import { addresses, ADDRESS_MESSAGE, type Address } from '../addresses';
+import { Status } from './ui';
+
+/** Runs inside the popup: sends the chosen address to the page that opened it, then closes. */
+export default function AddressBook() {
+  const [status, setStatus] = useState('');
+
+  function choose(address: Address) {
+    if (!window.opener) {
+      setStatus('Open this page from the checkout to send an address back.');
+      return;
+    }
+    window.opener.postMessage({ type: ADDRESS_MESSAGE, address }, window.location.origin);
+    window.close();
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-3" aria-label="Saved addresses">
+        {addresses.map((a) => (
+          <li key={a.label} className="app-card flex flex-wrap items-center justify-between gap-3 p-4">
+            <div>
+              <p className="font-semibold">{a.label}</p>
+              <p className="text-sm text-app-muted">{a.lines.join(', ')}</p>
+            </div>
+            <button type="button" className="app-btn" onClick={() => choose(a)}>
+              Use {a.label} address
+            </button>
+          </li>
+        ))}
+      </ul>
+      <Status>{status}</Status>
+    </div>
+  );
+}
