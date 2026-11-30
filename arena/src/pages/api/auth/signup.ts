@@ -6,18 +6,27 @@ import { apiError, json, parseBody } from '~/lib/http';
 import { hashPassword, passwordProblem } from '~/lib/auth/password';
 import { findUserByEmail, normalizeEmail, toUser, type UserRow } from '~/lib/auth/users';
 import { startSession } from '~/lib/auth/session';
+import { sendVerificationEmail } from '~/lib/auth/account';
 import { rateLimit } from '~/lib/ratelimit';
 import { clientIp } from '~/lib/request';
 
 const Body = z.object({
   name: z.string().trim().min(1, 'Enter your name.').max(80, 'Name must be at most 80 characters.'),
   email: z.string().trim().pipe(z.email('Enter a valid email address.').max(254)),
-  password: z.string(),
+  // Checked in the schema so one response lists every invalid field, password included.
+  password: z.string().superRefine((value, ctx) => {
+    const problem = passwordProblem(value);
+    if (problem) ctx.addIssue({ code: 'custom', message: problem });
+  }),
 });
 
-/** POST /api/auth/signup → 201 { user }. Signs the new user in. Two-factor is opt-in later, in /account. */
+/**
+ * POST /api/auth/signup → 201 { user }. Signs the new user in and emails a verification link (verifying is
+ * optional). Two-factor is opt-in later, in /account.
+ */
 export const POST: APIRoute = async (context) => {
-  const limit = await rateLimit(`signup:${clientIp(context)}`, 30, 3600);
+  // Generous per-IP limit: a test suite signs up a fresh account per test, all from one machine.
+  const limit = await rateLimit(`signup:${clientIp(context)}`, 300, 3600);
   if (!limit.ok) {
     return apiError(429, 'rate_limited', 'Too many signups from this address. Try again later.', undefined, {
       'retry-after': String(limit.retryAfter),
@@ -28,8 +37,6 @@ export const POST: APIRoute = async (context) => {
   const { name, password } = parsed.data;
   const email = normalizeEmail(parsed.data.email);
 
-  const problem = passwordProblem(password);
-  if (problem) return apiError(422, 'validation_failed', 'Some fields are invalid.', { password: problem });
   if (await findUserByEmail(email)) {
     return apiError(409, 'email_taken', 'An account with this email already exists.', {
       email: 'An account with this email already exists.',
@@ -42,5 +49,7 @@ export const POST: APIRoute = async (context) => {
     [newId('usr'), email, name, await hashPassword(password)],
   );
   await startSession(context.cookies, row!.id, context.request.headers.get('user-agent'));
+  // A failed send is recorded and can be retried from /account; it never blocks the signup.
+  await sendVerificationEmail(row!, context.url);
   return json({ user: toUser(row!) }, 201);
 };

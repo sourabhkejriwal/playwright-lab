@@ -9,7 +9,11 @@ const SESSION_DAYS = 14;
 const secure = (): boolean => process.env.NODE_ENV === 'production' && !process.env.ARENA_INSECURE_COOKIES;
 
 /** Creates a session row and sets the httpOnly cookie that carries its token. */
-export async function startSession(cookies: AstroCookies, userId: string, userAgent?: string | null): Promise<void> {
+export async function startSession(
+  cookies: AstroCookies,
+  userId: string,
+  userAgent?: string | null,
+): Promise<void> {
   const db = await getDb();
   const token = randomToken();
   const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000);
