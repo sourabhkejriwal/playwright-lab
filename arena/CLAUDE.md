@@ -141,6 +141,17 @@ REFERENCES users(id) ON DELETE CASCADE` unless it is shared catalogue data.
     web-first assertions, **no `waitForTimeout`**, no XPath, no `force: true`, no `any`.
   - Tests must not depend on each other or on order; each starts from its own fresh account.
 
+## Demo accounts and the practice starter
+
+- `src/lib/auth/demo.ts` defines four shared demo users (password `Demo-pass-1`): standard, TOTP (published
+  secret), email-code, and locked. They're created after migrations on every cold start. Their security settings
+  are locked (`requireSessionUser` returns 403 `demo_account`), logins and codes don't cancel each other, rate
+  limits count per IP, and the daily cron wipes their `bank_|shop_|board_|widgets_` rows. New app tables keep
+  that prefix and a `user_id` column so the reset covers them.
+- `../practice/` is the learner starter (npm, not pnpm). It imports nothing from `arena/`, but its examples
+  depend on arena UI text and APIs: `arena.yml` runs it against a local arena, so a breaking change shows up there.
+  Keep `practice/support/demo-accounts.ts` in sync with `demo.ts`.
+
 ## Environment
 
 See `.env.example`. Production needs `DATABASE_URL` (Neon via Vercel Storage), `APP_SECRET`, and for real

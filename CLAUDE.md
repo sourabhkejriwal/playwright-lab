@@ -12,7 +12,9 @@ or on the site (code, comments, docs, commit messages). Refer to it only as "the
 
 `arena/` is a separate project: a full-stack Astro server app deployed to Vercel, with its own package.json,
 lockfile, tests, workflow (`.github/workflows/arena.yml`) and rules in `arena/CLAUDE.md`. Nothing below applies to
-it, and the root tooling (tsconfig, ESLint, Prettier, the Pages workflow) ignores it.
+it, and the root tooling (tsconfig, ESLint, Prettier, the Pages workflow) ignores it. `practice/` is a
+standalone npm Playwright project for learners that targets the arena; it's tested by `arena.yml` and ignored
+by the root tooling too.
 
 ## How to work in this repo (read first)
 

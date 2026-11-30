@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
     # The arena has its own workflow (arena.yml); arena-only changes don't rebuild this site.
-    paths-ignore: ['arena/**', '.github/workflows/arena.yml']
+    paths-ignore: ['arena/**', 'practice/**', '.github/workflows/arena.yml']
   pull_request:
-    paths-ignore: ['arena/**', '.github/workflows/arena.yml']
+    paths-ignore: ['arena/**', 'practice/**', '.github/workflows/arena.yml']
   workflow_dispatch:
 
 permissions:

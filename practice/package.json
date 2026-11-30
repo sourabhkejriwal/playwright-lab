@@ -1,0 +1,25 @@
+{
+  "name": "arena-practice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A ready-to-go Playwright project for practising against the playwright-lab arena.",
+  "scripts": {
+    "test": "playwright test",
+    "test:examples": "playwright test tests/examples",
+    "test:mine": "playwright test tests/my-tests",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "codegen": "playwright codegen https://playwright-lab-arena.vercel.app",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7",
+    "otpauth": "9.6.0",
+    "typescript": "6.0.3"
+  }
+}
