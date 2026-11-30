@@ -1,0 +1,13 @@
+---
+import WidgetPage from '~/apps/widgets/WidgetPage.astro';
+import FormsLab from '~/apps/widgets/islands/FormsLab';
+---
+
+<WidgetPage topic="forms">
+  <Fragment slot="intro">
+    Custom controls are where <code>fill()</code> stops working: drive them the way a person does, by
+    clicking, hovering and pressing keys. The date picker reads today's date from the browser, so
+    <code>page.clock.setFixedTime()</code> makes it predictable.
+  </Fragment>
+  <FormsLab client:load />
+</WidgetPage>

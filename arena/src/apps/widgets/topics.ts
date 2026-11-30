@@ -97,7 +97,7 @@ export const topics: WidgetTopic[] = [
     slug: 'accessibility',
     title: 'Accessibility check',
     label: 'A11y',
-    blurb: 'A newsletter form with one deliberate accessibility bug, next to the fixed version.',
+    blurb: 'A search form with one deliberate accessibility bug, next to the fixed version.',
     apis: ['toHaveAccessibleName()', 'toMatchAriaSnapshot()'],
   },
 ];
