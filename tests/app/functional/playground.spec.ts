@@ -81,6 +81,21 @@ test.describe('locator playground', () => {
   });
 
   test(
+    'a new locator replaces the old one when the browser reports the selection late',
+    { tag: '@regression' },
+    async ({ playground }) => {
+      // Focusing the editor makes CodeMirror write its own selection back to the page. A selection it hasn't
+      // heard about yet must not be overwritten by that, or the new text lands in front of the old.
+      const held = await playground.holdSelectionChanges();
+      await playground.enterLocator("page.locator('main p')");
+      await held.release();
+
+      await expect(playground.editorContent).toHaveText("page.locator('main p')");
+      await expect(playground.result).toHaveText('✗ 7 matches: strict mode violation');
+    },
+  );
+
+  test(
     'an error arriving just after selecting text keeps the selection',
     { tag: '@regression' },
     async ({ playground, page }) => {
