@@ -1,0 +1,50 @@
+{
+  "name": "playwright-lab-arena",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "node dist/server/entry.mjs",
+    "check": "astro check",
+    "test": "playwright test",
+    "test:challenges": "playwright test tests/challenges",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "packageManager": "pnpm@10.33.2",
+  "dependencies": {
+    "@astrojs/node": "11.1.14",
+    "@astrojs/react": "7.1.9",
+    "@astrojs/vercel": "11.0.22",
+    "@electric-sql/pglite": "0.6.1",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vercel/functions": "3.12.0",
+    "astro": "7.4.13",
+    "otpauth": "9.6.0",
+    "pg": "8.23.1",
+    "qrcode": "1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^22.20.7",
+    "@types/pg": "8.23.1",
+    "@types/qrcode": "1.5.6",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3"
+  }
+}

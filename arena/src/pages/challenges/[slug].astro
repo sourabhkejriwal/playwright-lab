@@ -1,0 +1,86 @@
+---
+import ArenaLayout from '../../layouts/ArenaLayout.astro';
+import DifficultyBadge from '../../components/DifficultyBadge.astro';
+import SolvedToggle from '../../islands/SolvedToggle';
+import { getApp, getChallenge, getSolutionSource } from '~/lib/registry';
+import { solvedSlugs } from '~/lib/progress';
+import { inlineCode, REPO_URL } from '~/lib/text';
+
+const challenge = getChallenge(Astro.params.slug ?? '');
+if (!challenge) return new Response(null, { status: 404, statusText: 'Not found' });
+const app = getApp(challenge.app);
+const user = Astro.locals.user;
+const solved = user ? (await solvedSlugs(user.id)).has(challenge.slug) : false;
+const source = await getSolutionSource(challenge);
+---
+
+<ArenaLayout title={challenge.title} description={challenge.summary}>
+  <nav aria-label="Breadcrumb" class="mb-4 text-sm text-dim">
+    <a href="/challenges">challenges</a> / <a href={`/challenges?app=${challenge.app}`}>{app?.name ?? challenge.app}</a>
+  </nav>
+  <div class="grid gap-8 lg:grid-cols-[1fr_20rem]">
+    <article class="min-w-0">
+      <div class="mb-3 flex flex-wrap items-center gap-2 text-xs text-dim">
+        <DifficultyBadge level={challenge.difficulty} />
+        <span>+{challenge.xp} xp</span>
+        {challenge.skills.map((s) => <span class="rounded-term bg-raised px-1.5 py-0.5 text-purple">{s}</span>)}
+      </div>
+      <h1 class="text-2xl text-bright">{challenge.title}</h1>
+      <div class="prose-term mt-4 text-text">
+        <p set:html={inlineCode(challenge.summary)} />
+        <h2>Steps</h2>
+        <ol>{challenge.steps.map((s) => <li set:html={inlineCode(s)} />)}</ol>
+        <h2>Your test must check</h2>
+        <ul>{challenge.acceptance.map((s) => <li set:html={inlineCode(s)} />)}</ul>
+        {
+          challenge.hints && challenge.hints.length > 0 && (
+            <details class="mt-4 rounded-term border border-line bg-surface p-3">
+              <summary class="cursor-pointer font-mono text-sm text-pending">Hints ({challenge.hints.length})</summary>
+              <ul class="mt-2">{challenge.hints.map((h) => <li set:html={inlineCode(h)} />)}</ul>
+            </details>
+          )
+        }
+      </div>
+
+      <section class="mt-8" aria-labelledby="solution-h">
+        <h2 id="solution-h" class="mb-2 text-lg text-bright"><span class="text-dim">##</span> reference solution</h2>
+        {
+          source ? (
+            <details class="rounded-term border border-line bg-surface">
+              <summary class="cursor-pointer px-4 py-3 text-sm text-pending">Show the reference test (spoilers)</summary>
+              <div class="px-4 pb-4">
+                <p class="mb-2 text-xs text-dim">
+                  <a href={`${REPO_URL}/blob/main/arena/${challenge.solution}`}>{challenge.solution}</a>
+                </p>
+                <pre class="code-block"><code>{source}</code></pre>
+              </div>
+            </details>
+          ) : (
+            <p class="text-sm text-dim">No reference solution yet.</p>
+          )
+        }
+      </section>
+    </article>
+
+    <aside class="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start" aria-label="Challenge actions">
+      <div class="rounded-term border border-line bg-surface p-4">
+        <p class="text-xs text-dim">start here</p>
+        <a href={challenge.start} class="term-btn mt-2 w-full no-underline">Open {app?.name ?? 'the app'} →</a>
+        <p class="mt-3 text-xs text-dim">
+          starting URL: <code class="text-purple">{challenge.start}</code>
+        </p>
+      </div>
+      <div class="rounded-term border border-line bg-surface p-4">
+        {
+          user ? (
+            <SolvedToggle client:load slug={challenge.slug} initiallySolved={solved} xp={challenge.xp} />
+          ) : (
+            <p class="text-sm text-muted">
+              <a href={`/login?next=/challenges/${challenge.slug}`}>Log in</a> to track your progress.
+            </p>
+          )
+        }
+      </div>
+    </aside>
+  </div>
+</ArenaLayout>

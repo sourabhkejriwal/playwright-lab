@@ -1,0 +1,83 @@
+---
+import ArenaLayout from '../../layouts/ArenaLayout.astro';
+import ChallengeCard from '../../components/ChallengeCard.astro';
+import { apps, challenges, type Difficulty } from '~/lib/registry';
+import { solvedSlugs } from '~/lib/progress';
+
+const user = Astro.locals.user;
+const solved = user ? await solvedSlugs(user.id) : new Set<string>();
+const params = Astro.url.searchParams;
+const app = params.get('app') ?? '';
+const difficulty = (params.get('difficulty') ?? '') as Difficulty | '';
+const status = params.get('status') ?? '';
+const q = (params.get('q') ?? '').trim().toLowerCase();
+
+const shown = challenges.filter(
+  (c) =>
+    (!app || c.app === app) &&
+    (!difficulty || c.difficulty === difficulty) &&
+    (!status || (status === 'solved') === solved.has(c.slug)) &&
+    (!q || `${c.title} ${c.summary} ${c.skills.join(' ')}`.toLowerCase().includes(q)),
+);
+const earned = challenges.filter((c) => solved.has(c.slug)).reduce((n, c) => n + c.xp, 0);
+---
+
+<ArenaLayout title="Challenges">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-sm text-dim">$ ls challenges/</p>
+      <h1 class="text-2xl text-bright">Challenges</h1>
+    </div>
+    {
+      user && (
+        <p class="text-sm text-muted">
+          <span class="text-pass">{solved.size}</span> / {challenges.length} solved · {earned} xp
+        </p>
+      )
+    }
+  </div>
+
+  <form method="get" class="mb-6 grid gap-3 rounded-term border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-5" aria-label="Filter challenges">
+    <label class="flex flex-col gap-1 text-xs text-dim lg:col-span-2">
+      search
+      <input name="q" type="search" value={q} class="term-input text-sm" placeholder="dialogs, otp, upload…" />
+    </label>
+    <label class="flex flex-col gap-1 text-xs text-dim">
+      app
+      <select name="app" class="term-input text-sm">
+        <option value="">All apps</option>
+        {apps.map((a) => <option value={a.id} selected={a.id === app}>{a.name}</option>)}
+      </select>
+    </label>
+    <label class="flex flex-col gap-1 text-xs text-dim">
+      difficulty
+      <select name="difficulty" class="term-input text-sm">
+        <option value="">Any difficulty</option>
+        {(['easy', 'medium', 'hard'] as const).map((d) => <option value={d} selected={d === difficulty}>{d}</option>)}
+      </select>
+    </label>
+    <label class="flex flex-col gap-1 text-xs text-dim">
+      status
+      <select name="status" class="term-input text-sm" disabled={!user}>
+        <option value="">Any status</option>
+        <option value="unsolved" selected={status === 'unsolved'}>Unsolved</option>
+        <option value="solved" selected={status === 'solved'}>Solved</option>
+      </select>
+    </label>
+    <div class="flex gap-3 sm:col-span-2 lg:col-span-5">
+      <button type="submit" class="term-btn">Apply filters</button>
+      <a href="/challenges" class="term-btn term-btn-quiet no-underline">Clear</a>
+    </div>
+  </form>
+
+  <p class="mb-3 text-sm text-muted" role="status">{shown.length} {shown.length === 1 ? 'challenge' : 'challenges'} found</p>
+  {
+    shown.length > 0 ? (
+      <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3" aria-label="Challenges">
+        {shown.map((c) => <ChallengeCard challenge={c} solved={solved.has(c.slug)} />)}
+      </ul>
+    ) : (
+      <p class="text-muted">No challenges match these filters.</p>
+    )
+  }
+</ArenaLayout>

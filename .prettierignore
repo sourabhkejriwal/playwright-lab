@@ -4,3 +4,4 @@ source
 pnpm-lock.yaml
 playwright-report
 test-results
+arena

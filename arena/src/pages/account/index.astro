@@ -1,0 +1,24 @@
+---
+import ArenaLayout from '../../layouts/ArenaLayout.astro';
+
+const user = Astro.locals.user!;
+const welcome = Astro.url.searchParams.has('welcome');
+---
+
+<ArenaLayout title="Account">
+  <p class="text-sm text-dim">$ cat ~/.profile</p>
+  <h1 class="mb-6 text-2xl text-bright">Account</h1>
+  {welcome && <p role="status" class="mb-6 text-pass">Welcome, {user.name}! Your account is ready.</p>}
+  <section aria-labelledby="profile-h" class="mb-8 rounded-term border border-line bg-surface p-5">
+    <h2 id="profile-h" class="mb-3 text-bright">Profile</h2>
+    <dl class="grid gap-2 text-sm sm:grid-cols-[10rem_1fr]">
+      <dt class="text-dim">Name</dt><dd>{user.name}</dd>
+      <dt class="text-dim">Email</dt><dd>{user.email}</dd>
+      <dt class="text-dim">Member since</dt><dd>{new Date(user.createdAt).toLocaleDateString('en-GB')}</dd>
+    </dl>
+  </section>
+  <!-- account:security — two-factor, password and API token settings are added here. -->
+  <form method="post" action="/api/auth/logout">
+    <button type="submit" class="term-btn term-btn-quiet">Log out</button>
+  </form>
+</ArenaLayout>

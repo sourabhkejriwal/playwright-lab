@@ -1,0 +1,110 @@
+/*
+ * Design A — "Terminal dev". Single source of truth for colors, fonts, and spacing.
+ * Components use the Tailwind utilities mapped in global.css (bg-bg, text-muted, border-line…),
+ * never raw hex. Dark is the default; the light theme below overrides the color vars.
+ */
+:root {
+  /* surfaces, darkest → lightest */
+  --term-bg: #0b0e14;
+  --term-surface: #11151c;
+  --term-raised: #171c24;
+  --term-line: #232a35;
+  --term-line-strong: #344050;
+
+  /* text */
+  --term-text: #d6dde6;
+  --term-bright: #f3f6f9;
+  --term-muted: #8b96a5;
+  --term-dim: #7d8898; /* lowest-contrast text allowed: ≥4.5:1 on every surface (WCAG AA) */
+
+  /* test-reporter semantics */
+  --term-pass: #3fb950; /* ✓ passed / done / primary accent */
+  --term-pending: #d29922; /* ◌ pending / in progress */
+  --term-fail: #f85149; /* ✗ failed / errors */
+  --term-info: #58a6ff; /* links, info, selectors */
+  --term-purple: #bc8cff; /* keywords, highlights */
+
+  /* syntax highlighting (Shiki "css-variables" theme); every color ≥4.5:1 on --term-raised */
+  --astro-code-background: var(--term-raised);
+  --astro-code-foreground: var(--term-text);
+  --astro-code-token-comment: var(--term-dim);
+  --astro-code-token-keyword: #ff7b72;
+  --astro-code-token-string: #a5d6ff;
+  --astro-code-token-string-expression: #a5d6ff;
+  --astro-code-token-constant: #79c0ff;
+  --astro-code-token-function: #d2a8ff;
+  --astro-code-token-parameter: #ffa657;
+  --astro-code-token-punctuation: var(--term-muted);
+  --astro-code-token-link: var(--term-info);
+  --term-code-highlight: #1a2928; /* highlighted code line; comments switch to --term-muted on it for contrast */
+
+  --term-radius: 6px;
+  --header-h: 3.25rem; /* top bar height on desktop; the sidebar sticks below it */
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-prose: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  color-scheme: dark;
+}
+
+/* Opt-in via ThemeToggle. Every text color keeps ≥4.5:1 on --term-raised, as in the dark theme. */
+:root[data-theme='light'] {
+  --term-bg: #f7f8fa;
+  --term-surface: #ffffff;
+  --term-raised: #eef1f5;
+  --term-line: #d5dbe3;
+  --term-line-strong: #b4bdc9;
+
+  --term-text: #27303b;
+  --term-bright: #0f141a;
+  --term-muted: #4f5966;
+  --term-dim: #5a6471;
+
+  --term-pass: #116329;
+  --term-pending: #7a4b00;
+  --term-fail: #b3261e;
+  --term-info: #0550ae;
+  --term-purple: #6639ba;
+
+  --astro-code-token-keyword: #a40e26;
+  --astro-code-token-string: #0a3069;
+  --astro-code-token-string-expression: #0a3069;
+  --astro-code-token-constant: #0550ae;
+  --astro-code-token-function: #6639ba;
+  --astro-code-token-parameter: #8a3300;
+  --term-code-highlight: #dcefe1;
+
+  color-scheme: light;
+}
+
+/*
+ * Practice apps (bank, shop, board, widgets…) look like ordinary light product UIs, not like the terminal
+ * chrome around them, so tests run against something that resembles real work. Each app sets its accent
+ * with [data-app='<id>'] on its root element. Every text color is ≥4.5:1 on --app-raised.
+ */
+:root {
+  --app-bg: #f5f7fa;
+  --app-surface: #ffffff;
+  --app-raised: #eef1f5;
+  --app-line: #d5dbe3;
+  --app-line-strong: #b4bdc9;
+  --app-text: #1f2933;
+  --app-muted: #4f5966;
+  --app-accent: #1d4ed8;
+  --app-on-accent: #ffffff;
+  --app-success: #116329;
+  --app-danger: #b3261e;
+  --app-warning: #7a4b00;
+  --font-app: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+}
+[data-app='bank'] {
+  --app-accent: #0f5f5c;
+}
+[data-app='shop'] {
+  --app-accent: #9a3412;
+}
+[data-app='board'] {
+  --app-accent: #6d28d9;
+}
+[data-app='widgets'] {
+  --app-accent: #1d4ed8;
+}

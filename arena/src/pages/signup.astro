@@ -1,0 +1,20 @@
+---
+import ArenaLayout from '../layouts/ArenaLayout.astro';
+import SignupForm from '../islands/SignupForm';
+import { PASSWORD_RULES } from '~/lib/auth/password';
+import { safeNext } from '~/lib/request';
+
+const next = safeNext(Astro.url.searchParams.get('next'), '/account?welcome=1');
+if (Astro.locals.user) return Astro.redirect(next);
+---
+
+<ArenaLayout title="Sign up" narrow>
+  <h1 class="mb-1 text-2xl text-bright">Create your account</h1>
+  <p class="mb-6 text-sm text-dim">$ arena signup</p>
+  <SignupForm client:load next={next} passwordRules={PASSWORD_RULES} />
+  <p class="mt-6 text-sm text-muted">Already have an account? <a href="/login">Log in</a></p>
+  <p class="mt-3 text-xs text-dim">
+    Tip: addresses ending in <code class="text-purple">@inbox.test</code> receive mail in the public
+    <a href="/inbox">test inbox</a> instead of a real mailbox, so your tests can read codes.
+  </p>
+</ArenaLayout>
