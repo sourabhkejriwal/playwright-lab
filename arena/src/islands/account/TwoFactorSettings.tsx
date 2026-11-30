@@ -222,7 +222,7 @@ export default function TwoFactorSettings({ initial, email }: Props) {
                 readOnly
                 value={totpSetup.secret}
                 aria-label="Setup key"
-                className="term-input font-mono tracking-wider"
+                className="term-input font-mono text-xs sm:text-sm"
                 onFocus={(e) => e.currentTarget.select()}
               />
               <p className="text-xs text-dim">

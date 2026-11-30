@@ -50,7 +50,7 @@ const sectionClass = 'mb-8 rounded-term border border-line bg-surface p-5';
       <dd>{user.name}</dd>
       <dt class="text-dim">Email</dt>
       <dd class="break-all">
-        {user.email}
+        {user.email}{' '}
         <span class={user.emailVerified ? 'text-pass' : 'text-pending'}>
           ({user.emailVerified ? 'verified' : 'not verified'})
         </span>

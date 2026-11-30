@@ -1,12 +1,12 @@
 ---
 import ArenaLayout from '../../layouts/ArenaLayout.astro';
-import { isTestInboxAddress, normalizeAddress } from '~/lib/email/inbox';
+import { inboxPath, isTestInboxAddress, normalizeAddress } from '~/lib/email/inbox';
 
 const raw = Astro.url.searchParams.get('address');
 let error: string | null = null;
 if (raw !== null) {
   const address = normalizeAddress(raw);
-  if (isTestInboxAddress(address)) return Astro.redirect(`/inbox/${encodeURIComponent(address)}`, 303);
+  if (isTestInboxAddress(address)) return Astro.redirect(inboxPath(address), 303);
   error = 'Only addresses ending in @inbox.test have a public inbox.';
   Astro.response.status = 400;
 }

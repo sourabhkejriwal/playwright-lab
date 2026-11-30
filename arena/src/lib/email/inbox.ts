@@ -11,6 +11,21 @@ export function normalizeAddress(address: string): string {
   return address.trim().toLowerCase();
 }
 
+/** An address from a route param, which may still be URL-encoded (`me%40inbox.test`). */
+export function addressFromParam(raw: string | undefined): string {
+  let address = raw ?? '';
+  try {
+    address = decodeURIComponent(address);
+  } catch {
+    // A stray '%': validate it as it is.
+  }
+  return normalizeAddress(address);
+}
+
+/** The inbox page of an address, with `@` left readable. */
+export const inboxPath = (address: string): string =>
+  `/inbox/${encodeURIComponent(address).replace(/%40/g, '@')}`;
+
 export function isTestInboxAddress(address: string): boolean {
   return TEST_ADDRESS.test(normalizeAddress(address));
 }

@@ -2,7 +2,10 @@ import * as OTPAuth from 'otpauth';
 import { test, expect } from '../../fixtures';
 
 test.describe('account-enable-totp', () => {
-  test('turn on authenticator-app two-factor with a code generated in the test', async ({ page }) => {
+  test('turn on authenticator-app two-factor with a code generated in the test', async ({
+    page,
+    account,
+  }) => {
     await page.goto('/account');
     const security = page.getByRole('region', { name: 'Security' });
     await expect(security.getByText('Two-factor authentication: Off')).toBeVisible();
@@ -28,6 +31,6 @@ test.describe('account-enable-totp', () => {
     );
 
     const me = await page.request.get('/api/auth/me');
-    expect((await me.json()).user.totpEnabled).toBe(true);
+    expect((await me.json()).user).toMatchObject({ email: account.email, totpEnabled: true });
   });
 });

@@ -1,14 +1,14 @@
 ---
 import ArenaLayout from '../../../layouts/ArenaLayout.astro';
-import { isTestInboxAddress, listInbox, normalizeAddress } from '~/lib/email/inbox';
+import { addressFromParam, inboxPath, isTestInboxAddress, listInbox } from '~/lib/email/inbox';
 
-const address = normalizeAddress(Astro.params.address ?? '');
+const address = addressFromParam(Astro.params.address);
 const isPublic = isTestInboxAddress(address);
 if (!isPublic) Astro.response.status = 400;
 const messages = isPublic ? await listInbox(address) : [];
 const when = (iso: string) =>
   `${new Date(iso).toLocaleString('en-GB', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'medium' })} UTC`;
-const base = `/inbox/${encodeURIComponent(address)}`;
+const base = inboxPath(address);
 ---
 
 <ArenaLayout title={`Inbox: ${address}`}>

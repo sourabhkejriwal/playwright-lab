@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { apiError } from '../http';
-import { isTestInboxAddress, normalizeAddress } from './inbox';
+import { addressFromParam, isTestInboxAddress } from './inbox';
 
 const Query = z.object({ subject: z.string().max(200).optional() });
 
@@ -9,13 +9,7 @@ export function inboxRequest(
   rawAddress: string | undefined,
   url: URL,
 ): { address: string; subject?: string } | { response: Response } {
-  let address = rawAddress ?? '';
-  try {
-    address = decodeURIComponent(address);
-  } catch {
-    // Already decoded, or a stray '%': validate it as it is.
-  }
-  address = normalizeAddress(address);
+  const address = addressFromParam(rawAddress);
   if (!isTestInboxAddress(address)) {
     return {
       response: apiError(

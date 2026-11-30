@@ -1,8 +1,8 @@
 ---
 import ArenaLayout from '../../../layouts/ArenaLayout.astro';
-import { getInboxMessage, normalizeAddress } from '~/lib/email/inbox';
+import { addressFromParam, getInboxMessage, inboxPath } from '~/lib/email/inbox';
 
-const address = normalizeAddress(Astro.params.address ?? '');
+const address = addressFromParam(Astro.params.address);
 const message = await getInboxMessage(address, Astro.params.id ?? '');
 if (!message) return new Response(null, { status: 404, statusText: 'Not found' });
 
@@ -11,7 +11,7 @@ const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)}
 const textHtml = escape(message.text).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}">${u}</a>`);
 // The HTML version runs in a sandboxed iframe (no scripts, no access to this page); its links open new tabs.
 const srcdoc = message.html ? message.html.replace(/<head>/i, '<head><base target="_blank">') : null;
-const base = `/inbox/${encodeURIComponent(address)}`;
+const base = inboxPath(address);
 ---
 
 <ArenaLayout title={message.subject}>
