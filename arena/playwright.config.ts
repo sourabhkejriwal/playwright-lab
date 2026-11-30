@@ -9,6 +9,8 @@ const port = Number(process.env.PORT ?? 4400);
 const remote = process.env.BASE_URL;
 const baseURL = remote ?? `http://localhost:${port}`;
 const isCI = !!process.env.CI;
+// Behind a corporate or sandbox proxy, Playwright's API client doesn't pick HTTPS_PROXY up by itself.
+const proxyServer = remote ? process.env.HTTPS_PROXY || process.env.https_proxy : undefined;
 
 export default defineConfig({
   testDir: './tests',
@@ -27,6 +29,7 @@ export default defineConfig({
     navigationTimeout: 15_000,
     // Optional: use an already-installed Chromium instead of the one `playwright install` downloads.
     launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
+    proxy: proxyServer ? { server: proxyServer, bypass: 'localhost,127.0.0.1' } : undefined,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: remote
