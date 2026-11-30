@@ -23,7 +23,17 @@ solution.
 Everything an app shows is seeded per account, so tests never collide, and every app has `POST /api/<app>/reset`.
 The full API reference is at [/docs/api](https://playwright-lab-arena.vercel.app/docs/api).
 
-## Practise against the live site
+## Start practising
+
+The quickest start is the **[practice starter](../practice/)**: a ready-made Playwright project with fixtures,
+a page object, eight worked examples and a template for your own tests.
+
+**Demo logins** (password `Demo-pass-1` for all): `demo@inbox.test` (no two-factor), `demo-totp@inbox.test`
+(authenticator app, secret `JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP`), `demo-email@inbox.test` (email codes, read in the
+public inbox) and `demo-locked@inbox.test` (always refused). They're shared: their security settings can't be
+changed and their app data resets daily, so tests that change data should sign up their own account.
+
+## Run the reference solutions against the live site
 
 ```bash
 cd arena

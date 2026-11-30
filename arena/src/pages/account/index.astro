@@ -13,8 +13,9 @@ const user = Astro.locals.user!;
 const welcome = Astro.url.searchParams.has('welcome');
 const verified = Astro.url.searchParams.get('verified');
 const security = await securityStatus(user);
-const { items: tokens } = await listApiTokens(user.id);
-const sessions = await listSessions(user.id, await currentSessionId(Astro.cookies));
+// Demo accounts are shared: don't show other visitors' tokens or sessions.
+const { items: tokens } = user.isDemo ? { items: [] } : await listApiTokens(user.id);
+const sessions = user.isDemo ? [] : await listSessions(user.id, await currentSessionId(Astro.cookies));
 const sectionClass = 'mb-8 rounded-term border border-line bg-surface p-5';
 ---
 
@@ -60,33 +61,46 @@ const sectionClass = 'mb-8 rounded-term border border-line bg-surface p-5';
     </dl>
   </section>
 
-  <section aria-labelledby="security-h" class={sectionClass}>
-    <h2 id="security-h" class="mb-3 text-bright">
-      Security
-    </h2>
-    <TwoFactorSettings client:only="react" initial={security} email={user.email} />
-  </section>
+  {user.isDemo ? (
+    <aside aria-label="Demo account" class="mb-8 rounded-term border border-pending/60 bg-raised p-4 text-sm">
+      <p class="text-pending">This is a shared demo account.</p>
+      <p class="mt-2 font-prose text-muted">
+        Everyone uses the same login, so its password, two-factor, API token and session settings are locked,
+        and its app data resets daily. <a href="/signup">Sign up for your own account</a> to try two-factor
+        setup, API tokens and password changes.
+      </p>
+    </aside>
+  ) : (
+    <>
+      <section aria-labelledby="security-h" class={sectionClass}>
+        <h2 id="security-h" class="mb-3 text-bright">
+          Security
+        </h2>
+        <TwoFactorSettings client:only="react" initial={security} email={user.email} />
+      </section>
 
-  <section aria-labelledby="password-h" class={sectionClass}>
-    <h2 id="password-h" class="mb-3 text-bright">
-      Password
-    </h2>
-    <ChangePasswordForm client:only="react" passwordRules={PASSWORD_RULES} />
-  </section>
+      <section aria-labelledby="password-h" class={sectionClass}>
+        <h2 id="password-h" class="mb-3 text-bright">
+          Password
+        </h2>
+        <ChangePasswordForm client:only="react" passwordRules={PASSWORD_RULES} />
+      </section>
 
-  <section aria-labelledby="tokens-h" class={sectionClass}>
-    <h2 id="tokens-h" class="mb-3 text-bright">
-      API tokens
-    </h2>
-    <ApiTokens client:only="react" initial={tokens} />
-  </section>
+      <section aria-labelledby="tokens-h" class={sectionClass}>
+        <h2 id="tokens-h" class="mb-3 text-bright">
+          API tokens
+        </h2>
+        <ApiTokens client:only="react" initial={tokens} />
+      </section>
 
-  <section aria-labelledby="sessions-h" class={sectionClass}>
-    <h2 id="sessions-h" class="mb-3 text-bright">
-      Sessions
-    </h2>
-    <Sessions client:only="react" initial={sessions} />
-  </section>
+      <section aria-labelledby="sessions-h" class={sectionClass}>
+        <h2 id="sessions-h" class="mb-3 text-bright">
+          Sessions
+        </h2>
+        <Sessions client:only="react" initial={sessions} />
+      </section>
+    </>
+  )}
 
   <form method="post" action="/api/auth/logout">
     <button type="submit" class="term-btn term-btn-quiet">

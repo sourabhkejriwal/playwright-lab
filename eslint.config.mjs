@@ -17,6 +17,7 @@ export default tseslint.config(
       'playwright-report/',
       'blob-report/',
       'arena/',
+      'practice/',
     ],
   },
   {

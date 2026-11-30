@@ -20,6 +20,9 @@ Interactive study notes, a locator playground, and drills for end-to-end testing
 accounts and opt-in two-factor auth, 64 challenges, and a reference solution for each. It deploys to Vercel at
 **[playwright-lab-arena.vercel.app](https://playwright-lab-arena.vercel.app)**. See [arena/README.md](arena/README.md).
 
+To start practising, use [`practice/`](practice/): a ready-to-run Playwright project with demo logins, fixtures
+and worked examples that target the arena.
+
 ## Features
 
 - **16 chapters of notes**, from setup and selectors to CI, accessibility, visual regression, and a real-world

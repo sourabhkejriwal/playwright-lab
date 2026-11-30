@@ -1,14 +1,18 @@
 name: Arena
 
 # The full-stack practice arena in arena/. Vercel builds and deploys it from its Git integration;
-# this workflow tests every change, and smoke-tests production after each production deploy.
+# this workflow tests every change, and smoke-tests production after each production deploy. Vercel reports
+# deploys with a `vercel.deployment.success` repository_dispatch event (project setting: Git → Repository
+# Dispatch Events), which only runs this file as it is on the default branch.
 on:
   push:
     branches: [main]
-    paths: ['arena/**', '.github/workflows/arena.yml']
+    paths: ['arena/**', 'practice/**', '.github/workflows/arena.yml']
   pull_request:
-    paths: ['arena/**', '.github/workflows/arena.yml']
-  deployment_status:
+    paths: ['arena/**', 'practice/**', '.github/workflows/arena.yml']
+  repository_dispatch:
+    types: [vercel.deployment.success]
+  # Run by hand to test and smoke-test production at any time.
   workflow_dispatch:
 
 permissions:
@@ -25,7 +29,7 @@ defaults:
 jobs:
   test:
     name: Types, format and tests
-    if: github.event_name != 'deployment_status'
+    if: github.event_name != 'repository_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -50,14 +54,39 @@ jobs:
           path: arena/playwright-report/
           retention-days: 14
 
+  practice-starter:
+    name: Practice starter against a local arena
+    if: github.event_name != 'repository_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: arena/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: arena/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # The arena with an in-memory database, as a learner would run it with `pnpm start`.
+      - run: |
+          PORT=4321 node dist/server/entry.mjs &
+          for i in $(seq 1 30); do curl -sf http://localhost:4321/api/health && break; sleep 1; done
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: practice
+      - run: npm run typecheck && npx playwright test
+        working-directory: practice
+        env:
+          ARENA_URL: http://localhost:4321
+
   production-smoke:
     name: Smoke-test production
-    # Vercel reports deployments to GitHub; run once a production deploy has succeeded.
+    # After a successful production deploy on Vercel, or when run by hand.
     if: >-
-      github.event_name == 'deployment_status' &&
-      github.event.deployment_status.state == 'success' &&
-      startsWith(github.event.deployment.environment, 'Production') &&
-      contains(github.event.deployment.environment, 'playwright-lab-arena')
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'repository_dispatch' && github.event.client_payload.environment == 'production')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -74,3 +103,6 @@ jobs:
       - run: pnpm exec playwright test tests/platform
         env:
           BASE_URL: https://playwright-lab-arena.vercel.app
+      # The practice starter's examples default to the live arena.
+      - run: npm ci && npx playwright test
+        working-directory: practice
