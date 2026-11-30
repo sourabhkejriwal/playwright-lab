@@ -324,178 +324,192 @@ export default function Board({ initialTasks, initialFilters, initialTask }: Pro
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold tracking-wide text-app-muted uppercase">
-            Project · {PROJECT.key}
-          </p>
-          <h1 className="text-2xl font-bold">{PROJECT.name}</h1>
+    <>
+      {/* While a dialog is open the board behind it is inert: not focusable, not clickable, not announced. */}
+      <div className="flex flex-col gap-5" inert={creating || !!openTask}>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-app-muted uppercase">
+              Project · {PROJECT.key}
+            </p>
+            <h1 className="text-2xl font-bold">{PROJECT.name}</h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <p
+              role="status"
+              aria-label="Sync status"
+              className={`flex items-center gap-1.5 text-sm ${sync === 'error' ? 'text-app-danger' : 'text-app-muted'}`}
+            >
+              <span
+                aria-hidden="true"
+                className={`size-2 rounded-full ${
+                  sync === 'saving'
+                    ? 'bg-app-warning motion-safe:animate-pulse'
+                    : sync === 'error'
+                      ? 'bg-app-danger'
+                      : 'bg-app-success'
+                }`}
+              />
+              {SYNC_TEXT[sync]}
+            </p>
+            <button
+              type="button"
+              className="app-btn app-btn-secondary"
+              onClick={async () => {
+                if (
+                  !window.confirm(
+                    'Reset the board? Your changes are deleted and the starting tasks come back.',
+                  )
+                )
+                  return;
+                await call('/api/board/reset', { method: 'POST' });
+                window.location.assign('/apps/board');
+              }}
+            >
+              Reset board
+            </button>
+            <button ref={newTaskButton} type="button" className="app-btn" onClick={() => setCreating(true)}>
+              <span aria-hidden="true">+</span> New task
+            </button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <p
-            role="status"
-            aria-label="Sync status"
-            className={`flex items-center gap-1.5 text-sm ${sync === 'error' ? 'text-app-danger' : 'text-app-muted'}`}
-          >
-            <span
-              aria-hidden="true"
-              className={`size-2 rounded-full ${
-                sync === 'saving'
-                  ? 'bg-app-warning motion-safe:animate-pulse'
-                  : sync === 'error'
-                    ? 'bg-app-danger'
-                    : 'bg-app-success'
-              }`}
+
+        <form
+          role="search"
+          aria-label="Filter tasks"
+          className="app-card grid gap-3 p-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <div className="flex flex-col gap-1">
+            <label htmlFor="board-search" className="text-xs font-medium text-app-muted">
+              Search tasks
+            </label>
+            <input
+              id="board-search"
+              type="search"
+              className="app-input text-sm text-app-text"
+              placeholder="Title, description or key"
+              value={filters.q}
+              onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
             />
-            {SYNC_TEXT[sync]}
-          </p>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="board-label" className="text-xs font-medium text-app-muted">
+              Filter by label
+            </label>
+            <select
+              id="board-label"
+              className="app-input text-sm text-app-text"
+              value={filters.label}
+              onChange={(e) => setFilters((f) => ({ ...f, label: e.target.value }))}
+            >
+              <option value="">All labels</option>
+              {labelOptions.map((l) => (
+                <option key={l} value={l}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="board-assignee" className="text-xs font-medium text-app-muted">
+              Assigned to
+            </label>
+            <select
+              id="board-assignee"
+              className="app-input text-sm text-app-text"
+              value={filters.assignee}
+              onChange={(e) => setFilters((f) => ({ ...f, assignee: e.target.value }))}
+            >
+              <option value="">Anyone</option>
+              <option value="none">Unassigned</option>
+              {MEMBERS.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </div>
           <button
             type="button"
             className="app-btn app-btn-secondary"
-            onClick={async () => {
-              if (
-                !window.confirm('Reset the board? Your changes are deleted and the starting tasks come back.')
-              )
-                return;
-              await call('/api/board/reset', { method: 'POST' });
-              window.location.assign('/apps/board');
-            }}
+            disabled={!filtered}
+            onClick={() => setFilters({ label: '', assignee: '', q: '' })}
           >
-            Reset board
+            Clear filters
           </button>
-          <button ref={newTaskButton} type="button" className="app-btn" onClick={() => setCreating(true)}>
-            <span aria-hidden="true">+</span> New task
-          </button>
-        </div>
-      </div>
+        </form>
 
-      <form
-        role="search"
-        aria-label="Filter tasks"
-        className="app-card grid gap-3 p-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end"
-        onSubmit={(e) => e.preventDefault()}
-      >
-        <label className="flex flex-col gap-1 text-xs font-medium text-app-muted">
-          Search tasks
-          <input
-            type="search"
-            className="app-input text-sm text-app-text"
-            placeholder="Title, description or key"
-            value={filters.q}
-            onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-app-muted">
-          Label
-          <select
-            className="app-input text-sm text-app-text"
-            value={filters.label}
-            onChange={(e) => setFilters((f) => ({ ...f, label: e.target.value }))}
-          >
-            <option value="">All labels</option>
-            {labelOptions.map((l) => (
-              <option key={l} value={l}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-app-muted">
-          Assignee
-          <select
-            className="app-input text-sm text-app-text"
-            value={filters.assignee}
-            onChange={(e) => setFilters((f) => ({ ...f, assignee: e.target.value }))}
-          >
-            <option value="">Anyone</option>
-            <option value="none">Unassigned</option>
-            {MEMBERS.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="app-btn app-btn-secondary"
-          disabled={!filtered}
-          onClick={() => setFilters({ label: '', assignee: '', q: '' })}
-        >
-          Clear filters
-        </button>
-      </form>
-
-      <p className="-mt-2 text-sm text-app-muted" aria-live="polite">
-        {filtered ? `Showing ${visible.length} of ${tasks.length} tasks` : `${tasks.length} tasks`}
-      </p>
-
-      {error && (
-        <p
-          role="alert"
-          className="rounded-lg border border-app-danger bg-app-surface px-3 py-2 text-sm text-app-danger"
-        >
-          {error}
+        <p className="-mt-2 text-sm text-app-muted" aria-live="polite">
+          {filtered ? `Showing ${visible.length} of ${tasks.length} tasks` : `${tasks.length} tasks`}
         </p>
-      )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {STATUSES.map((status) => {
-          const all = columnOf(tasks, status);
-          const shown = all.filter((t) => matches(t, filters));
-          const over = drag?.target?.status === status;
-          return (
-            <section
-              key={status}
-              data-column={status}
-              aria-label={STATUS_LABELS[status]}
-              className={`flex flex-col gap-3 rounded-xl border bg-app-raised p-3 ${
-                over ? 'border-app-accent' : 'border-transparent'
-              }`}
-            >
-              <h2 className="flex items-center justify-between text-sm font-semibold">
-                {STATUS_LABELS[status]}
-                <span className="rounded-full bg-app-surface px-2 py-0.5 text-xs text-app-muted">
-                  {filtered ? `${shown.length}/${all.length}` : all.length}
-                </span>
-              </h2>
-              <ul className="flex min-h-24 flex-1 flex-col gap-3">
-                {shown.map((task, i) => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    index={i}
-                    count={shown.length}
-                    today={today}
-                    isDragged={drag?.id === task.id && !!drag.target}
-                    dropBefore={over && drag?.target?.beforeId === task.id}
-                    onPointerDown={onCardPointerDown}
-                    onOpen={(t) => setOpenId(t.id)}
-                    onRename={rename}
-                    onMoveTo={(t, s) => {
-                      void moveTo(t, s, Number.MAX_SAFE_INTEGER);
-                      setFocusId(t.id);
-                    }}
-                    onMoveBy={moveBy}
-                    onDelete={remove}
-                  />
-                ))}
-                {over && drag?.target?.beforeId === null && (
-                  <li aria-hidden="true" className="h-1 rounded-full bg-app-accent" />
-                )}
-                {shown.length === 0 && !over && (
-                  <li className="grid flex-1 place-items-center rounded-lg border border-dashed border-app-line-strong p-4 text-center text-xs text-app-muted">
-                    {all.length === 0 ? 'No tasks. Drop one here.' : 'No tasks match the filters.'}
-                  </li>
-                )}
-              </ul>
-            </section>
-          );
-        })}
+        {error && (
+          <p
+            role="alert"
+            className="rounded-lg border border-app-danger bg-app-surface px-3 py-2 text-sm text-app-danger"
+          >
+            {error}
+          </p>
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {STATUSES.map((status) => {
+            const all = columnOf(tasks, status);
+            const shown = all.filter((t) => matches(t, filters));
+            const over = drag?.target?.status === status;
+            return (
+              <section
+                key={status}
+                data-column={status}
+                aria-label={STATUS_LABELS[status]}
+                className={`flex flex-col gap-3 rounded-xl border bg-app-raised p-3 ${
+                  over ? 'border-app-accent' : 'border-transparent'
+                }`}
+              >
+                <h2 className="flex items-center justify-between text-sm font-semibold">
+                  {STATUS_LABELS[status]}
+                  <span className="rounded-full bg-app-surface px-2 py-0.5 text-xs text-app-muted">
+                    {filtered ? `${shown.length}/${all.length}` : all.length}
+                  </span>
+                </h2>
+                <ul className="flex min-h-24 flex-1 flex-col gap-3">
+                  {shown.map((task, i) => (
+                    <TaskCard
+                      key={task.id}
+                      task={task}
+                      index={i}
+                      count={shown.length}
+                      today={today}
+                      isDragged={drag?.id === task.id && !!drag.target}
+                      dropBefore={over && drag?.target?.beforeId === task.id}
+                      onPointerDown={onCardPointerDown}
+                      onOpen={(t) => setOpenId(t.id)}
+                      onRename={rename}
+                      onMoveTo={(t, s) => {
+                        void moveTo(t, s, Number.MAX_SAFE_INTEGER);
+                        setFocusId(t.id);
+                      }}
+                      onMoveBy={moveBy}
+                      onDelete={remove}
+                    />
+                  ))}
+                  {over && drag?.target?.beforeId === null && (
+                    <li aria-hidden="true" className="h-1 rounded-full bg-app-accent" />
+                  )}
+                  {shown.length === 0 && !over && (
+                    <li className="grid flex-1 place-items-center rounded-lg border border-dashed border-app-line-strong p-4 text-center text-xs text-app-muted">
+                      {all.length === 0 ? 'No tasks. Drop one here.' : 'No tasks match the filters.'}
+                    </li>
+                  )}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+
+        <ActivityFeed refreshKey={activityKey} />
       </div>
-
-      <ActivityFeed refreshKey={activityKey} />
 
       {drag && draggedTask && (
         <div
@@ -551,6 +565,6 @@ export default function Board({ initialTasks, initialFilters, initialTask }: Pro
           fallbackFocus={() => setFocusId(openTask.id)}
         />
       )}
-    </div>
+    </>
   );
 }
