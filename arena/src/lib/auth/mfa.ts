@@ -15,7 +15,9 @@ export const PENDING_LOGIN_MAX_ATTEMPTS = 5;
 
 export type MfaMethod = 'totp' | 'email' | 'recovery';
 
-const secure = (): boolean => process.env.NODE_ENV === 'production' && !process.env.ARENA_INSECURE_COOKIES;
+// Secure cookies on Vercel, which is always HTTPS. A local `pnpm start` serves plain http://localhost, where
+// Playwright's API client won't send Secure cookies.
+const secure = (): boolean => !!process.env.VERCEL && !process.env.ARENA_INSECURE_COOKIES;
 
 /** The two-factor methods a user has turned on (recovery codes are a fallback, not a method of their own). */
 export function enabledMethods(
@@ -34,11 +36,17 @@ export async function loginMethods(row: UserRow): Promise<MfaMethod[]> {
   return methods;
 }
 
-export async function startPendingLogin(cookies: AstroCookies, userId: string): Promise<void> {
+/** `shared`: a demo account many people sign in to at once, so one login must not cancel another's. */
+export async function startPendingLogin(
+  cookies: AstroCookies,
+  userId: string,
+  shared = false,
+): Promise<void> {
   const db = await getDb();
   const token = randomToken();
-  // One pending login per user at a time.
-  await db.query('DELETE FROM auth_pending_logins WHERE user_id = $1 OR expires_at < now()', [userId]);
+  // One pending login per user at a time (except on shared demo accounts).
+  if (shared) await db.query('DELETE FROM auth_pending_logins WHERE expires_at < now()');
+  else await db.query('DELETE FROM auth_pending_logins WHERE user_id = $1 OR expires_at < now()', [userId]);
   await db.query(
     `INSERT INTO auth_pending_logins (id, token_hash, user_id, expires_at)
      VALUES ($1, $2, $3, now() + make_interval(mins => $4))`,

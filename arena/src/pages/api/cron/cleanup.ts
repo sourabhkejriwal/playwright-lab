@@ -18,7 +18,7 @@ export const GET: APIRoute = async ({ request }) => {
 
   const db = await getDb();
   const users = await db.query(
-    `DELETE FROM users WHERE email LIKE '%@inbox.test' AND created_at < now() - make_interval(days => $1) RETURNING id`,
+    `DELETE FROM users WHERE email LIKE '%@inbox.test' AND NOT is_demo AND created_at < now() - make_interval(days => $1) RETURNING id`,
     [TEST_ACCOUNT_DAYS],
   );
   const sessions = await db.query('DELETE FROM sessions WHERE expires_at < now() RETURNING id');
@@ -33,7 +33,31 @@ export const GET: APIRoute = async ({ request }) => {
   await db.query('DELETE FROM auth_pending_logins WHERE expires_at < now()');
   await db.query(`DELETE FROM auth_email_codes WHERE expires_at < now() - interval '1 day'`);
   await db.query(`DELETE FROM auth_link_tokens WHERE expires_at < now() - interval '1 day'`);
+  // Shared demo accounts start each day fresh: wipe their practice-app rows; each app re-seeds on the next visit.
+  const appTables = await db.query<{ table_name: string }>(
+    `SELECT table_name FROM information_schema.columns
+     WHERE column_name = 'user_id' AND table_schema = current_schema()
+       AND table_name ~ '^(bank|shop|board|widgets)_'`,
+  );
+  // Tables reference each other, so a parent can fail before its children are gone: retry in later passes.
+  let pending = appTables.map((t) => t.table_name);
+  for (let pass = 0; pass < 5 && pending.length; pass++) {
+    const failed: string[] = [];
+    for (const table of pending) {
+      try {
+        await db.query(`DELETE FROM "${table}" WHERE user_id IN (SELECT id FROM users WHERE is_demo)`);
+      } catch {
+        failed.push(table);
+      }
+    }
+    pending = failed;
+  }
+  await db.query('DELETE FROM api_tokens WHERE user_id IN (SELECT id FROM users WHERE is_demo)');
+  await db.query(
+    "DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE is_demo) AND created_at < now() - interval '1 day'",
+  );
   return json({
+    resetDemoTables: appTables.length,
     deletedUsers: users.length,
     deletedSessions: sessions.length,
     deletedRateLimits: limits.length,

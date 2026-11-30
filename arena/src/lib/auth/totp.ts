@@ -40,13 +40,22 @@ export const cleanCode = (code: string): string => code.replace(/[\s-]/g, '');
 
 export type TotpCheck = 'ok' | 'invalid' | 'reused';
 
-/** Checks a code and, when it is right, marks its time step as used for this user. */
-export async function checkTotp(userId: string, secret: string, code: string): Promise<TotpCheck> {
+/**
+ * Checks a code and, when it is right, marks its time step as used for this user. `allowReuse` skips the
+ * replay check, for shared demo accounts where several people may type the same code in the same step.
+ */
+export async function checkTotp(
+  userId: string,
+  secret: string,
+  code: string,
+  allowReuse = false,
+): Promise<TotpCheck> {
   const token = cleanCode(code);
   if (!/^\d{6}$/.test(token)) return 'invalid';
   const now = Date.now();
   const delta = totpFor(secret, 'check').validate({ token, timestamp: now, window: 1 });
   if (delta === null) return 'invalid';
+  if (allowReuse) return 'ok';
   const step = OTPAuth.TOTP.counter({ period: PERIOD, timestamp: now }) + delta;
 
   // Atomic: only moves last_step forward, so two requests with the same code can't both succeed.

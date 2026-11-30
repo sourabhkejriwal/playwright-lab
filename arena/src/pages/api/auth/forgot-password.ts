@@ -29,6 +29,7 @@ export const POST: APIRoute = async (context) => {
   // Per address: quietly stop sending after 5 an hour, still answering 200.
   const emailLimit = await rateLimit(`forgot-email:${email}`, 5, 3600);
   const row = emailLimit.ok ? await findUserByEmail(email) : undefined;
-  if (row) await sendResetEmail(row, context.url);
+  // Demo accounts are shared and their inbox is public: their password can't be reset.
+  if (row && !row.is_demo) await sendResetEmail(row, context.url);
   return json(DONE);
 };

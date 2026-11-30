@@ -12,7 +12,9 @@ or on the site (code, comments, docs, commit messages). Refer to it only as "the
 
 `arena/` is a separate project: a full-stack Astro server app deployed to Vercel, with its own package.json,
 lockfile, tests, workflow (`.github/workflows/arena.yml`) and rules in `arena/CLAUDE.md`. Nothing below applies to
-it, and the root tooling (tsconfig, ESLint, Prettier, the Pages workflow) ignores it.
+it, and the root tooling (tsconfig, ESLint, Prettier, the Pages workflow) ignores it. `practice/` is a
+standalone npm Playwright project for learners that targets the arena; it's tested by `arena.yml` and ignored
+by the root tooling too.
 
 ## How to work in this repo (read first)
 
@@ -197,6 +199,8 @@ Repo setting needed once: Settings → Pages → Source: **GitHub Actions**.
 - **`client:visible` islands don't hydrate off-screen.** A test must scroll to one first (`scrollIntoViewIfNeeded()`), or its controls never appear.
 - **A test that runs the Playwright CLI needs its own `package.json` in the temp project.** Otherwise the nested run uses this
   repo's `test-results/` as its output folder and empties it mid-run. `tsconfig.json` excludes `test-results` so these temp projects aren't type-checked.
+- **Nested Playwright runs get no `GITHUB_*` variables.** On a pull request, Playwright otherwise detects GitHub Actions and puts the
+  PR's whole git diff in each report's metadata; on large PRs that broke the merged JSON report the CI builder tests parse.
 - **Don't call `fill()` on the playground's CodeMirror editor.** On Android CodeMirror takes text through `EditContext`, whose selection lags the DOM's until `selectionchange` is handled, so `fill()` leaves the new text beside the old. Use `PlaygroundPage.enterLocator()`.
 - **Pass the browser's selection when dispatching into the locator editor.** A dispatch discards a selection CodeMirror hasn't read yet, so `setError` skips needless dispatches and sends `browserSelection()` with the rest.
 - **Changing the playground's sample page or engine?** Add the new cases to `tests/test-data/static/app/locator-expressions.ts`:

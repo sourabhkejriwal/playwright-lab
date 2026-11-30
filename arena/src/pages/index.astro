@@ -2,6 +2,7 @@
 import ArenaLayout from '../layouts/ArenaLayout.astro';
 import TerminalWindow from '../components/TerminalWindow.astro';
 import { apps, challenges } from '~/lib/registry';
+import { REPO_URL } from '~/lib/text';
 
 const user = Astro.locals.user;
 const totalXp = challenges.reduce((n, c) => n + c.xp, 0);
@@ -72,7 +73,11 @@ const totalXp = challenges.reduce((n, c) => n + c.xp, 0);
         <p class="text-pass">02 · write</p>
         <p class="mt-2 font-prose text-sm text-muted">
           Write the test locally and point it at this site with <code class="text-purple">baseURL</code>. Each
-          test can sign up its own account through the API.
+          test can sign up its own account through the API, or log in with a <a href="/login">demo account</a>
+          .
+        </p>
+        <p class="mt-2 text-xs">
+          <a href={`${REPO_URL}/tree/main/practice`}>Start from the practice starter →</a>
         </p>
       </li>
       <li class="rounded-term border border-line bg-surface p-4">

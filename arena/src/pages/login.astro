@@ -1,4 +1,5 @@
 ---
+import DemoAccounts from '../components/DemoAccounts.astro';
 import ArenaLayout from '../layouts/ArenaLayout.astro';
 import LoginForm from '../islands/LoginForm';
 import { safeNext } from '~/lib/request';
@@ -24,7 +25,8 @@ const reset = Astro.url.searchParams.has('reset');
   )}
   <LoginForm client:only="react" next={next} />
   <p class="mt-6 text-sm text-muted">
-    No account? <a href={`/signup?next=${encodeURIComponent(next)}`}>Sign up</a> ·
+    No account? <a href={`/signup?next=${encodeURIComponent(next)}`}>Sign up</a> ·{' '}
     <a href="/forgot-password">Forgot password?</a>
   </p>
+  <DemoAccounts />
 </ArenaLayout>
