@@ -53,9 +53,17 @@ export async function confirmPassword(
   });
 }
 
-/** The origin used in links inside emails. SITE_URL pins it in production; otherwise the request's origin. */
+/**
+ * The origin used in links inside emails: SITE_URL when set, else Vercel's own deployment URL, else the
+ * request's origin. (Astro ignores the Host and X-Forwarded-Host headers unless `security.allowedDomains` is
+ * configured, so behind a proxy the request's origin alone can't be trusted to be the public one.)
+ */
 export function siteOrigin(url: URL): string {
-  return (process.env.SITE_URL || url.origin).replace(/\/$/, '');
+  const env = process.env;
+  const vercelHost =
+    env.VERCEL_ENV === 'production' ? env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL : env.VERCEL_URL;
+  const origin = env.SITE_URL || (vercelHost ? `https://${vercelHost}` : url.origin);
+  return origin.replace(/\/$/, '');
 }
 
 export async function sendVerificationEmail(

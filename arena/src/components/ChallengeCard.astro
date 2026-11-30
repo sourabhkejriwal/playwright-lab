@@ -19,10 +19,14 @@ const app = getApp(challenge.app);
     {solved && <span class="text-pass">✓ solved</span>}
   </div>
   <h3 class="text-bright">
-    <a href={`/challenges/${challenge.slug}`} class="text-bright! no-underline hover:text-pass!">{challenge.title}</a>
+    <a href={`/challenges/${challenge.slug}`} class="text-bright! no-underline hover:text-pass!">
+      {challenge.title}
+    </a>
   </h3>
   <p class="font-prose text-sm text-muted">{challenge.summary}</p>
   <ul class="mt-auto flex flex-wrap gap-1.5" aria-label="Skills">
-    {challenge.skills.map((s) => <li class="rounded-term bg-raised px-1.5 py-0.5 text-xs text-purple">{s}</li>)}
+    {challenge.skills.map((s) => (
+      <li class="rounded-term bg-raised px-1.5 py-0.5 text-xs text-purple">{s}</li>
+    ))}
   </ul>
 </li>
