@@ -1,0 +1,23 @@
+---
+/**
+ * Hosted card fields, loaded in an iframe by the checkout page. A bare document (no app chrome), like a payment
+ * provider's hosted page. It talks to its parent with postMessage: see src/apps/shop/payment-protocol.ts.
+ */
+import '../../../styles/global.css';
+import PaymentFields from '../../../apps/shop/islands/PaymentFields';
+---
+
+<!doctype html>
+<html lang="en" class="bg-app-surface">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Northpeak Pay · card details</title>
+  </head>
+  <body class="app-root bg-app-surface! p-1" data-app="shop">
+    <main>
+      <PaymentFields client:load />
+    </main>
+  </body>
+</html>

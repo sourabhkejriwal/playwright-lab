@@ -1,0 +1,40 @@
+---
+import AppLayout from '../../../../layouts/AppLayout.astro';
+import ShopBar from '../../../../apps/shop/components/ShopBar.astro';
+import OrderDetails from '../../../../apps/shop/components/OrderDetails.astro';
+import { cartCount, ensureShopUser, getOrder } from '~/apps/shop/server';
+import { SHOP_NAV, SHOP_PATH } from '~/apps/shop/format';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(`/login?next=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`);
+await ensureShopUser(user);
+const order = await getOrder(user.id, Astro.url.searchParams.get('order') ?? '');
+if (!order) return Astro.redirect(`${SHOP_PATH}/orders`);
+const count = await cartCount(user.id);
+---
+
+<AppLayout app="shop" title="Order confirmed" nav={SHOP_NAV}>
+  <ShopBar cartCount={count} />
+  <div class="app-card mb-6 flex flex-col gap-2 p-6">
+    <h1 class="text-2xl font-bold">Thank you for your order!</h1>
+    <p role="status" class="text-app-success">
+      Your order {order.number} is confirmed.
+    </p>
+    <p class="text-sm text-app-muted">
+      Order number{' '}
+      <strong data-testid="order-number" class="text-app-text">
+        {order.number}
+      </strong>
+      . We’ll email you when it ships.
+    </p>
+    <div class="mt-2 flex flex-wrap gap-3">
+      <a href={`${SHOP_PATH}/orders/${order.id}`} class="app-btn text-app-on-accent! no-underline">
+        View order
+      </a>
+      <a href={SHOP_PATH} class="app-btn app-btn-secondary text-app-text! no-underline">
+        Continue shopping
+      </a>
+    </div>
+  </div>
+  <OrderDetails order={order} />
+</AppLayout>

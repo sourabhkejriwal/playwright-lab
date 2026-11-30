@@ -1,0 +1,17 @@
+---
+/**
+ * The shop's own strip under the app header: a promise line and the cart badge.
+ * (AppLayout's nav takes plain links only, so the live cart badge lives here.)
+ */
+import CartLink from '../islands/CartLink';
+
+interface Props {
+  cartCount: number;
+}
+const { cartCount } = Astro.props;
+---
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <p class="text-sm text-app-muted">Free standard shipping on orders over $100 · 30-day returns</p>
+  <CartLink client:load initialCount={cartCount} />
+</div>

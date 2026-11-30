@@ -1,0 +1,30 @@
+---
+import AppLayout from '../../../../layouts/AppLayout.astro';
+import ShopBar from '../../../../apps/shop/components/ShopBar.astro';
+import StatusBadge from '../../../../apps/shop/components/StatusBadge.astro';
+import OrderDetails from '../../../../apps/shop/components/OrderDetails.astro';
+import { cartCount, ensureShopUser, getOrder } from '~/apps/shop/server';
+import { formatDate, SHOP_NAV, SHOP_PATH } from '~/apps/shop/format';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect(`/login?next=${encodeURIComponent(Astro.url.pathname)}`);
+await ensureShopUser(user);
+const order = await getOrder(user.id, Astro.params.id ?? '');
+if (!order) return new Response(null, { status: 404, statusText: 'Not found' });
+const count = await cartCount(user.id);
+---
+
+<AppLayout app="shop" title={`Order ${order.number}`} nav={SHOP_NAV}>
+  <ShopBar cartCount={count} />
+  <p class="mb-3 text-sm">
+    <a href={`${SHOP_PATH}/orders`}>← All orders</a>
+  </p>
+  <div class="mb-6 flex flex-wrap items-center gap-3">
+    <h1 class="text-2xl font-bold">Order {order.number}</h1>
+    <p class="flex items-center gap-2 text-sm">
+      Status: <StatusBadge status={order.status} />
+    </p>
+    <p class="text-sm text-app-muted">Placed {formatDate(order.createdAt)}</p>
+  </div>
+  <OrderDetails order={order} />
+</AppLayout>
